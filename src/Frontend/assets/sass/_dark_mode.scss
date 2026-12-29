@@ -1,0 +1,170 @@
+.dark-mode {
+  .wHelp_button {
+    border: 1px solid var(--wHelp-color-dark-mode);
+    color: var(--wHelp-color-dark-mode);
+    .bubble__icon {
+      background-color: var(--wHelp-color-dark-mode);
+      .bubble__icon--open {
+        color: var(--wHelp-color-light);
+      }
+    }
+    .bubble__icon--open {
+      color: var(--wHelp-color-dark-mode);
+    }
+    &.bubble-transparent .bubble__icon .bubble__icon--open {
+      color: var(--wHelp-color-dark-mode);
+    }
+    &:hover {
+      background-color: var(--wHelp-color-dark-mode2);
+      .bubble__icon {
+        .bubble__icon--open {
+          color: var(--wHelp-color-dark-mode);
+        }
+      }
+    }
+  }
+  .current-time {
+    color: var(--wHelp-color-light);
+  }
+  .wHelp__popup {
+    background-color: var(--wHelp-color-dark-primary);
+    &--header {
+      background-color: var(--wHelp-color-dark-mode);
+      .info {
+        &__name {
+          color: var(--wHelp-color-light);
+        }
+        &__title {
+          color: var(--wHelp-color-light);
+        }
+      }
+    }
+    &__content {
+      .sms__text {
+        background-color: var(--wHelp-color-dark-secondary);
+        color: var(--wHelp-color-light);
+        &::before {
+          border-right: 15px solid var(--wHelp-color-dark-secondary);
+        }
+        .agent-message {
+          color: var(--wHelp-color-light);
+        }
+      }
+      .user-text {
+        input,
+        textarea {
+          background-color: var(--wHelp-color-dark-secondary) !important;
+          border: var(--wHelp-color-dark-mode);
+          color: var(--wHelp-color-light);
+          &::placeholder {
+            color: var(--wHelp-color-light);
+          }
+        }
+        label {
+          color: var(--wHelp-color-light);
+          &.error {
+            color: #ff0000;
+          }
+        }
+      }
+    }
+    .wcp-branding {
+      background-color: var(--wHelp-color-dark-secondary);
+    }
+  }
+  .wHelp__send-message {
+    background-color: var(--wHelp-color-dark-mode);
+    &:hover {
+      background-color: var(--wHelp-color-dark-mode2);
+    }
+    &.agent_input {
+      input {
+        background-color: var(--wHelp-color-dark-secondary);
+        border: 1px solid var(--wHelp-color-dark-mode);
+        &:focus,
+        &:hover {
+          border: 1px solid var(--wHelp-color-dark-mode2);
+        }
+      }
+      button.send_agent_with_input {
+        background-color: var(--wHelp-color-dark-mode);
+        &:focus,
+        &:hover {
+          background-color: var(--wHelp-color-dark-mode2);
+        }
+      }
+    }
+  }
+  .wHelp-bubble.circle-bubble {
+    background-color: var(--wHelp-color-dark-mode);
+    &:hover {
+      background-color: var(--wHelp-color-dark-mode2);
+    }
+  }
+
+  .wHelp-multi__popup {
+    &--header {
+      background-color: var(--wHelp-color-dark-mode);
+    }
+    &__content {
+      background-color: var(--wHelp-color-dark-primary);
+      .user {
+        background-color: var(--wHelp-color-dark-secondary);
+        color: var(--wHelp-color-light);
+        .user__info--name,
+        .user__info--title,
+        .user__info--online,
+        .user__info--offline {
+          color: var(--wHelp-color-light);
+        }
+      }
+      .search {
+        input {
+          border: 1px solid var(--wHelp-color-dark-mode);
+          background-color: var(--wHelp-color-dark-secondary);
+          color: var(--wHelp-color-light);
+        }
+      }
+    }
+  }
+  .wHelp-scroll {
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--wHelp-color-dark-mode);
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--wHelp-color-dark-secondary);
+    }
+  }
+  .wHelp--checkbox {
+    color: var(--wHelp-color-light);
+    label {
+      color: var(--wHelp-color-light);
+      a {
+        color: var(--wHelp-color-light);
+        text-decoration: none !important;
+      }
+    }
+  }
+
+  &.whatsapp_theme {
+    .wHelp-multi__popup {
+      background-color: var(--wHelp-color-dark-primary);
+      #search-input {
+        background-color: var(--wHelp-color-dark-secondary);
+      }
+      &::before {
+        opacity: 1;
+      }
+    }
+    .wHelp__popup {
+      &__content {
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+    .wHelp__send-message.agent_input input {
+      background-color: var(--wHelp-color-dark-secondary);
+    }
+  }
+}

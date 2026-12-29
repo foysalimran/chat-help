@@ -1,0 +1,420 @@
+@use "global.scss";
+@use "popup.scss";
+@use "animation.scss";
+@use "tooltip.scss";
+@use "position.scss";
+@use "dark_mode.scss";
+@use "night_mode.scss";
+
+.wHelp_button {
+  text-decoration: none !important;
+  padding: var(--wHelp-padding);
+  border-radius: var(--wHelp-border-radius);
+  font-weight: 600;
+  display: inline-flex;
+  font-size: calc(16px * var(--wHelp-btn-scale, 1));
+  gap: 10px;
+  align-items: center;
+  transition: all 0.3s;
+  cursor: pointer;
+  z-index: 999;
+  color: var(--wHelp-text-color);
+  background-color: var(--wHelp-background);
+  border: var(--wHelp-border);
+  border-color: var(--wHelp-border-color);
+  box-shadow: rgba(0, 0, 0, 0.15) 0px 3px 12px 0px;
+  &:focus,
+  &:hover {
+    background-color: var(--wHelp-hover-background);
+    color: var(--wHelp-text-hover-color);
+    border-color: var(--wHelp-border-hover-color);
+    &.wHelp_button_advance {
+      img {
+        border-color: var(--wHelp-hover-icon-border-color);
+      }
+    }
+  }
+  .bubble__icon {
+    svg {
+      fill: var(--wHelp-icon-normal-color);
+    }
+  }
+  &.block_btn {
+    padding: var(--wHelp-padding) !important;
+    border-radius: var(--wHelp-border-radius) !important;
+    border: var(--wHelp-border) !important;
+    .bubble__icon span {
+      display: contents;
+    }
+  }
+  &.shortcode_btn {
+    border-radius: var(--wHelp-border-radius) !important;
+    padding: var(--wHelp-padding) !important;
+    border: var(--wHelp-border);
+  }
+  &.wHelp-btn-rounded {
+    border-radius: 50px;
+  }
+  &.wHelp-btn-effect {
+    &:hover {
+      transform: translateY(-10px);
+    }
+  }
+  &.wHelp_button_advance {
+    line-height: 1;
+    position: relative;
+    a {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      left: 0;
+      top: 0;
+    }
+    img {
+      width: calc(50px * var(--wHelp-btn-scale, 1));
+      height: calc(50px * var(--wHelp-btn-scale, 1));
+      border-radius: var(--wHelp-icon-border-radius);
+      object-fit: cover;
+      padding: 0;
+      border: var(--wHelp-icon-border);
+    }
+    .info-wrapper {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .info {
+      font-size: calc(10px * var(--wHelp-btn-scale, 1));
+      line-height: 1;
+    }
+    .wHelp_title {
+      font-weight: 700;
+      line-height: 1;
+      font-size: calc(16px * var(--wHelp-btn-scale, 1));
+    }
+    .online,
+    .offline {
+      display: inline-block;
+      padding: 5px;
+      background-color: var(--wHelp-color-active);
+      color: var(--wHelp-color-light);
+      font-size: calc(10px * var(--wHelp-btn-scale, 1));
+      border-radius: 5px;
+      line-height: 1;
+      margin-bottom: 0;
+      max-width: calc(80px * var(--wHelp-btn-scale, 1));
+      text-align: center;
+    }
+  }
+  &.avatar-active {
+    .offline {
+      display: none;
+    }
+  }
+  &.avatar-inactive {
+    pointer-events: none;
+    cursor: not-allowed;
+    .online {
+      display: none;
+    }
+    .offline {
+      background-color: var(--wHelp-color-inactive) !important;
+    }
+    .bubble__icon {
+      color: var(--wHelp-color-offline);
+      &.icon_bg {
+        background-color: var(--wHelp-color-light);
+      }
+    }
+    .open-icon {
+      color: var(--wHelp-color-light);
+    }
+  }
+  &.avatar-inactive,
+  &.avatar-inactive:hover {
+    background-color: var(--wHelp-color-offline) !important;
+    color: var(--wHelp-color-light) !important;
+    border-color: var(--wHelp-color-offline) !important;
+  }
+  &.avatar-inactive {
+    &.wHelp_button_advance {
+      pointer-events: none;
+    }
+  }
+  &.shop_page_button,
+  &.cart_page_button,
+  &.checkout_page_button,
+  &.thank_you_page_button,
+  &.product_page_button {
+    margin: var(--wHelp-margin);
+    i,
+    .bubble__icon {
+      margin: 0 !important;
+    }
+  }
+}
+
+.thank_you_custom_wrapper {
+  text-align: center;
+  margin: 20px 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  .thank_you_title {
+    margin-bottom: 20px;
+  }
+  .thank_you_subtitle {
+    margin-bottom: 0;
+  }
+}
+
+.wHelp--checkbox {
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  label {
+    display: contents;
+    color: var(--wHelp-color-dark);
+    a {
+      color: var(--wHelp-color-dark);
+      text-decoration: none !important;
+    }
+  }
+}
+input.wHelp__checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0 8px 2px 0;
+  vertical-align: middle;
+  border: 1.5px solid var(--wHelp-color-primary);
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.2s, border-color 0.2s;
+  &:checked {
+    background-color: var(--wHelp-color-primary);
+    &::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 5px;
+      height: 9px;
+      border: solid var(--wHelp-color-light);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.wHelp-desktop-only,
+.wHelp_button.wooCommerce-desktop-only,
+.bubble.wooCommerce-desktop-only {
+  @media screen and (max-width: 991px) {
+    display: none;
+  }
+}
+.wHelp-tablet-only,
+.wHelp_button.wooCommerce-tablet-only,
+.bubble.wooCommerce-tablet-only {
+  @media screen and (min-width: 991px) {
+    display: none;
+  }
+  @media screen and (max-width: 576px) {
+    display: none;
+  }
+}
+.wHelp-mobile-only,
+.wHelp_button.wooCommerce-mobile-only,
+.bubble.wooCommerce-mobile-only {
+  @media screen and (min-width: 576px) {
+    display: none;
+  }
+}
+
+.avatar-inactive {
+  a.WhatsApptext {
+    display: none;
+    pointer-events: none;
+  }
+}
+.ast-sticky-add-to-cart .wHelp_button {
+  display: none;
+}
+
+.wHelp_button {
+  .chat-link {
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+  }
+  &.circle-bubble {
+    position: relative;
+    z-index: 999;
+    width: calc(60px * var(--wHelp-btn-scale, 1));
+    height: calc(60px * var(--wHelp-btn-scale, 1));
+    font-size: calc(30px * var(--wHelp-btn-scale, 1));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--wHelp-icon-normal-color);
+    .bubble__icon {
+      background-color: transparent;
+    }
+    &:hover,
+    &:focus {
+      color: var(--wHelp-icon-hover-color);
+    }
+  }
+  &.bubble.wHelp_button {
+    display: flex;
+  }
+  // "No Icon": the pill's height came entirely from the 35px icon circle, so
+  // dropping the icon collapsed it to the label's own line height and the
+  // button read as noticeably smaller than every other style. Floor it at the
+  // height it would have had (icon + the default 5px top/bottom padding), and
+  // centre the label now that it is the only content.
+  &.wHelp-bubble-no-icon {
+    min-height: calc(45px * var(--wHelp-btn-scale, 1));
+    justify-content: center;
+  }
+  .notification_icon {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    top: 2px;
+    right: 2px;
+    background-color: red;
+    border-radius: 50px;
+    font-size: 12px;
+    line-height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    font-weight: bold;
+  }
+}
+
+.wHelp-group-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: inherit;
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+  }
+  &__dialog {
+    position: relative;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    color: #1f2937;
+    animation: wHelpGroupModalIn 0.2s ease-out;
+  }
+  &__close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: transparent;
+    border: 0;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: #6b7280;
+    padding: 4px 8px;
+    &:hover { color: #111827; }
+  }
+  &__title {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+  }
+  &__desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #374151;
+  }
+  &__instructions {
+    background: #f3f4f6;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #374151;
+    p { margin: 0 0 6px; }
+    p:last-child { margin-bottom: 0; }
+    kbd {
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #111827;
+    }
+  }
+  &__cta {
+    display: block;
+    width: 100%;
+    background: var(--wHelp-color-primary, #25d366);
+    color: var(--text-color, #fff) !important;
+    text-align: center;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-decoration: none !important;
+    transition: background 0.2s, color 0.2s;
+    &:hover,
+    &:focus {
+      background: var(--wHelp-color-secondary, #1ebe57);
+      color: var(--text-hover-color, #fff) !important;
+    }
+  }
+}
+
+@keyframes wHelpGroupModalIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.theme-kadence.woocommerce
+  ul.products.woo-archive-action-on-hover
+  li.product:hover
+  .entry-content-wrap,
+.theme-kadence.woocommerce
+  ul.products.woo-archive-action-on-hover
+  li.product:focus-within
+  .entry-content-wrap {
+  transform: translateY(-5rem);
+}
+.theme-kadence.woocommerce
+  ul.products.woo-archive-action-on-hover
+  li.product:hover
+  .product-action-wrap,
+.theme-kadence.woocommerce
+  ul.products.woo-archive-action-on-hover
+  li.product:focus-within
+  .product-action-wrap {
+  bottom: -3rem;
+}

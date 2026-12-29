@@ -1,0 +1,909 @@
+/**
+ * Table of contents
+ * -----------------------------------
+ * 01.CURRENT TIME
+ * 02.OPEN BUTTON
+ * 03.CHECK TERMS AND CONDITION
+ * 04.CHECK AVAILABILITY
+ * 06.MULTI USER AVAILABILITY
+ * 07.MULTI USER SEARCH
+ * 08.BUTTONS AVAILABILITY
+ * 09.SINGLE CHAT AVAILABILITY
+ * 10.ADD SUBJECT OR BODY TEXT
+ * 11. SHOW HIDE AUTO OPEN POPUP AFTER SECONDS
+ * DARK VERSION
+ * -----------------------------------
+ */
+
+(function () {
+"use strict";
+// The Chat Button layout has no popup, so it carries `.no_bubble`. It must be
+// left out of every `wHelp-show` toggle, otherwise auto-open (or a click on
+// another bubble) flips it to its close icon with nothing to close.
+const wHelp = document.querySelectorAll(".wHelp:not(.no_bubble)");
+const wHelpMulti = document.querySelectorAll(".wHelp-multi");
+const noBubble = document.querySelector(".no_bubble");
+const wHelpBubble = document.querySelectorAll(".wHelp-bubble");
+const wHelpCurrentTime = document.querySelector(".current-time");
+const wHelpUserAvailability = document.querySelectorAll(
+  ".wHelpUserAvailability",
+);
+const wHelpMultiPopupContent = document.querySelector(
+  ".wHelp-multi__popup__content",
+);
+const wHelpCheckboxDiv = document.querySelectorAll(".wHelp--checkbox");
+const wHelpCheckbox = document.querySelectorAll(".wHelp__checkbox");
+const wHelpCheckButton = document.querySelectorAll(".wHelp__send-message");
+const wHelpPopupContent = document.querySelectorAll(".wHelp__popup__content");
+
+/* Scrollbar-aware form-field gutter: `.user-text` keeps an 8px right padding
+   as breathing room only while its content does NOT scroll. Once it overflows
+   and the scrollbar actually takes up layout space (classic scrollbars; the
+   macOS overlay kind takes none and keeps the padding), the `wHelp-scrollable`
+   class drops the padding so the field edges stay aligned — smoothly (the
+   padding transitions instead of jumping, and toggling it never changes the
+   wrapper's own width, so nothing outside it shifts). Recalculated live: on
+   the wrapper resizing, on any field inside it resizing (e.g. a user dragging
+   a <textarea>'s native resize handle), on fields being added/removed, and on
+   viewport resize — with no page reload. */
+const wHelpUserTexts = document.querySelectorAll(
+  ".wHelp__popup__content .user-text",
+);
+const wHelpSyncScrollGutter = (el) => {
+  const style = window.getComputedStyle(el);
+  const borders =
+    (parseFloat(style.borderLeftWidth) || 0) +
+    (parseFloat(style.borderRightWidth) || 0);
+  const scrollbarTakesSpace = el.offsetWidth - el.clientWidth - borders > 0;
+  const overflows = el.scrollHeight > el.clientHeight;
+  el.classList.toggle("wHelp-scrollable", overflows && scrollbarTakesSpace);
+};
+wHelpUserTexts.forEach((el) => {
+  const sync = () => wHelpSyncScrollGutter(el);
+  sync();
+
+  // Viewport resize can change whether the popup's fields wrap onto more
+  // lines (and so whether they overflow) even when nothing inside `.user-text`
+  // itself fires a ResizeObserver callback in the same tick — always listen
+  // for it, regardless of ResizeObserver support below.
+  window.addEventListener("resize", sync);
+
+  if (typeof ResizeObserver === "undefined") {
+    return;
+  }
+
+  const resizeObserver = new ResizeObserver(sync);
+  const observeChildren = () => {
+    Array.from(el.children).forEach((child) => resizeObserver.observe(child));
+  };
+  // The wrapper itself — catches responsive/media-query driven size changes.
+  resizeObserver.observe(el);
+  // Every field inside it. `.user-text` is capped by `max-height`, so its OWN
+  // box never changes size once content overflows — only its `scrollHeight`
+  // does. A field resized (e.g. that <textarea> drag handle) changes ITS OWN
+  // box without ever changing the wrapper's, so an observer on the wrapper
+  // alone would never fire for that.
+  observeChildren();
+
+  // Fields can be added or removed at runtime (e.g. the admin's Form Fields
+  // repeater). Re-sync and start observing any newly-added field so it's
+  // covered by the same size-based detection above.
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      observeChildren();
+      sync();
+    }).observe(el, { childList: true });
+  }
+});
+
+const wHelpButtons = document.querySelectorAll(".wHelpButtons");
+const wHelpChatAvailability = document.querySelector(".chat-availability");
+const subtitleEl = document.querySelector(".info__title");
+const wHelp_agent = document.querySelector(".wHelp_agent");
+const wHelp_form = document.querySelector(".wHelp_form");
+const wHelp_agent_input = document.querySelector(".wHelp_agent_input");
+
+
+/******************** CLICK AND LEAD TRACKING ********************/
+/*
+ * Sends chat clicks (and form leads) to Google Analytics through gtag() and/or
+ * the Google Tag Manager dataLayer, and to Meta Pixel, as set under
+ * Settings → Analytics. Only trackers already on the page are used: nothing is
+ * loaded from here.
+ */
+const wHelpTracking = chat_help_script.tracking || {};
+
+function wHelpReadCookie(name) {
+  const match = document.cookie.match(
+    new RegExp("(?:^|; )" + name.replace(/[.$?*|{}()[\]\\/+^]/g, "\\$&") + "=([^;]*)"),
+  );
+  if (!match) return "";
+  try {
+    return decodeURIComponent(match[1]);
+  } catch (e) {
+    return match[1];
+  }
+}
+
+// Fill in {number}, {group}, {title}, {currentTitle}, {url}, [url_param], [[cookie]].
+function wHelpTrackingValue(value, context) {
+  const query = new URLSearchParams(window.location.search);
+  const vars = {
+    number: context.number || "",
+    group: context.group || "",
+    title: wHelpTracking.siteTitle || "",
+    currentTitle: document.title,
+    url: window.location.href,
+  };
+  // One pass, so a filled-in value is never read as another variable.
+  return String(value || "").replace(
+    /\[\[([^\]]+)\]\]|\[([^\]]+)\]|\{(number|group|title|currentTitle|url)\}/g,
+    (m, cookie, param, name) => {
+      if (cookie) return wHelpReadCookie(cookie.trim());
+      if (param) return query.get(param.trim()) || "";
+      return vars[name];
+    },
+  );
+}
+
+function wHelpTrack(kind, context) {
+  context = context || {};
+  const params = {};
+  (wHelpTracking.params || []).forEach((param) => {
+    params[param.key] = wHelpTrackingValue(param.value, context);
+  });
+
+  if (wHelpTracking.ga) {
+    const name = kind === "lead" ? wHelpTracking.leadEvent : wHelpTracking.event;
+    const destination = wHelpTracking.destination || "gtag";
+    if (destination !== "datalayer" && typeof window.gtag === "function") {
+      window.gtag("event", name, params);
+    }
+    if (destination !== "gtag") {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push(Object.assign({ event: name }, params));
+    }
+  }
+
+  if (wHelpTracking.pixel && typeof window.fbq === "function") {
+    if (kind === "lead") {
+      window.fbq("track", "Lead", params);
+    } else if (wHelpTracking.pixelEvent && wHelpTracking.pixelEvent.custom) {
+      window.fbq("trackCustom", wHelpTracking.pixelEvent.name, params);
+    } else {
+      window.fbq("track", "Contact", params);
+    }
+  }
+
+  /*
+   * For your own code: document.addEventListener("chat_help_event", (e) => …)
+   * e.detail = { kind: "click" | "lead", params }
+   */
+  document.dispatchEvent(
+    new CustomEvent("chat_help_event", { detail: { kind: kind, params: params } }),
+  );
+}
+
+// One listener for every chat button, including ones added after page load.
+document.addEventListener("click", function (e) {
+  const btn = e.target.closest && e.target.closest(".chat_help_analytics");
+  if (!btn) return;
+  wHelpTrack("click", {
+    number: btn.getAttribute("data-number") || "",
+    group: btn.getAttribute("data-group") || "",
+  });
+});
+
+// Configuration from external script
+const { autoShowPopup, autoOpenPopupTimeout } = chat_help_script;
+
+/******************** 01. CURRENT TIME ********************/
+if (wHelpCurrentTime) {
+  const today = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  wHelpCurrentTime.innerText = `${pad(today.getHours())}:${pad(today.getMinutes())}`;
+}
+
+/******************** 02. OPEN BUTTON ********************/
+const toggleChatBtn = () => {
+  [...wHelp, ...wHelpMulti].forEach((item) =>
+    item.classList.toggle("wHelp-show"),
+  );
+};
+wHelpBubble.forEach((item) => {
+  if (!noBubble) {
+    item.addEventListener("click", toggleChatBtn);
+  }
+});
+
+if (alternativeWHelpBubble.length > 0) {
+  const elements = document.querySelectorAll(alternativeWHelpBubble);
+  elements.forEach((item) => {
+    if (!noBubble) {
+      item.addEventListener("click", toggleChatBtn);
+    }
+  });
+}
+
+/******************** 02b. HEADER CLOSE BUTTON ********************/
+document.querySelectorAll(".wHelp-popup-close").forEach((item) => {
+  item.addEventListener("click", (e) => {
+    e.preventDefault();
+    [...wHelp, ...wHelpMulti].forEach((el) => el.classList.remove("wHelp-show"));
+  });
+});
+
+/******************** 03. CHECK TERMS AND CONDITION ********************/
+const initCheckboxState = () => {
+  const checkboxValue = localStorage.getItem("wHelpCheckboxValue") === "true";
+  if (checkboxValue) {
+    wHelpCheckButton.forEach((btn) =>
+      btn.classList.remove("condition__checked"),
+    );
+    wHelpCheckboxDiv.forEach((div) => (div.style.display = "none"));
+  }
+};
+
+wHelpCheckbox.forEach((checkbox) => {
+  checkbox.addEventListener("change", function () {
+    if (this.checked) {
+      localStorage.setItem("wHelpCheckboxValue", true);
+      initCheckboxState();
+    }
+  });
+});
+
+initCheckboxState(); // Initialize checkbox state on load
+
+/******************** 04. CHECK AVAILABILITY ********************/
+/*
+ * Agent hours are saved per weekday as "HH:mm-HH:mm" and checked in the
+ * agent's timezone (or the visitor's when none is set). The browser's Intl API
+ * gives the weekday and time in any IANA timezone, so no date library is
+ * needed. A range whose end is before its start runs past midnight, e.g.
+ * "22:00-02:00" covers Monday 22:00 to Tuesday 02:00. The same start and end
+ * ("00:00-00:00") marks the day as closed.
+ */
+const WHELP_DAYS = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+
+// Weekday (0 = Sunday) and minutes since midnight, now, in `timezone`.
+function wHelpNow(timezone) {
+  const date = new Date();
+  try {
+    const parts = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: timezone || undefined,
+      weekday: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .forEach((part) => {
+        parts[part.type] = part.value;
+      });
+    return {
+      day: WHELP_DAYS.indexOf(String(parts.weekday).toLowerCase()),
+      minutes: (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10),
+    };
+  } catch (e) {
+    // Unknown timezone name: fall back to the visitor's own clock.
+    return {
+      day: date.getDay(),
+      minutes: date.getHours() * 60 + date.getMinutes(),
+    };
+  }
+}
+
+// "HH:mm-HH:mm" to [startMinutes, endMinutes], or null when empty or invalid.
+function wHelpParseRange(range) {
+  const match = /^\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*$/.exec(
+    String(range || ""),
+  );
+  if (!match) return null;
+  const start = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+  let end = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+  // Same start and end (the settings' way to mark a day off, "00:00-00:00"): closed.
+  if (start === end) return null;
+  if (end === 23 * 60 + 59) end = 24 * 60; // "…-23:59" means to the end of the day.
+  return [start, end];
+}
+
+function isAvailable(available, timezone) {
+  const now = wHelpNow(timezone);
+  let isAvailable = false;
+  let almost_available = false;
+  if (!available || typeof available !== "object") {
+    return { isAvailable, almost_available };
+  }
+  const rangeFor = (day) => {
+    for (const key in available) {
+      if (
+        Object.prototype.hasOwnProperty.call(available, key) &&
+        String(key).toLowerCase() === WHELP_DAYS[day]
+      ) {
+        return wHelpParseRange(available[key]);
+      }
+    }
+    return null;
+  };
+
+  const today = rangeFor(now.day);
+  if (today) {
+    const [start, end] = today;
+    if (end > start) {
+      isAvailable = now.minutes >= start && now.minutes < end;
+    } else {
+      isAvailable = now.minutes >= start; // Runs past midnight.
+    }
+    if (!isAvailable && now.minutes < start) almost_available = true;
+  }
+
+  // Yesterday's range may run past midnight into today.
+  const yesterday = rangeFor((now.day + 6) % 7);
+  if (!isAvailable && yesterday && yesterday[1] <= yesterday[0]) {
+    isAvailable = now.minutes < yesterday[1];
+  }
+  return { isAvailable, almost_available };
+}
+
+/******************** 06. MULTI USER AVAILABILITY ********************/
+const handleUserAvailability = () => {
+  const wHelpSearchInfo =
+    wHelpMultiPopupContent?.getAttribute("data-search") === "true";
+  const isGrid = document
+    .querySelector(".wHelp-multi")
+    ?.classList.contains("wHelp-grid");
+
+  if (wHelpUserAvailability.length) {
+    if (wHelpSearchInfo) wHelpMultiPopupContent.classList.add("wHelp-search");
+    if (wHelpUserAvailability.length > (isGrid ? 4 : 3))
+      wHelpMultiPopupContent.classList.add("wHelp-scroll");
+
+    wHelpUserAvailability.forEach((item) => {
+      const availableTimes = JSON.parse(
+        item.getAttribute("data-userAvailability"),
+      );
+      let timezone = item.getAttribute("data-timezone");
+      if (timezone == "" || timezone == null) {
+        timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      }
+      const availability = isAvailable(availableTimes, timezone);
+
+      if (availability.isAvailable || availableTimes == null) {
+        item.classList.add("avatar-active");
+        item.classList.remove("avatar-inactive");
+      } else {
+        item.classList.add("avatar-inactive");
+        item.classList.remove("avatar-active");
+        item.setAttribute("disabled", true);
+      }
+    });
+  }
+};
+handleUserAvailability();
+
+/******************** 07. MULTI USER SEARCH ********************/
+function searchUser() {
+  const input = document.getElementById("search-input").value.toUpperCase();
+  const users = document
+    .getElementById("multi-user")
+    .getElementsByClassName("user");
+
+  Array.from(users).forEach((user) => {
+    const name = user
+      .querySelector(".user__info--name")
+      .textContent.toUpperCase();
+    user.style.display = name.includes(input) ? "" : "none";
+  });
+}
+
+/******************** 08. BUTTONS AVAILABILITY ********************/
+const updateButtonAvailability = () => {
+  wHelpButtons.forEach((item) => {
+    const availableTimes = JSON.parse(item.getAttribute("data-availability"));
+    let timezone = item.getAttribute("data-timezone");
+    if (timezone == "" || timezone == null) {
+      timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    }
+    const availability = isAvailable(availableTimes, timezone);
+    if (availability.isAvailable) {
+      item.classList.add("avatar-active");
+      item.classList.add("chat_help_analytics");
+      item.classList.remove("avatar-inactive");
+    } else {
+      item.classList.add("avatar-inactive");
+      item.classList.remove("avatar-active");
+      item.classList.remove("chat_help_analytics");
+    }
+  });
+};
+updateButtonAvailability();
+
+/******************** 09. SINGLE CHAT AVAILABILITY ********************/
+if (wHelpChatAvailability) {
+  const chatAvailableTime = JSON.parse(
+    wHelpChatAvailability.getAttribute("data-availability"),
+  );
+
+  let timezone = wHelpChatAvailability.getAttribute("data-timezone");
+  if (timezone == "" || timezone == null) {
+    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  }
+  const availability = isAvailable(chatAvailableTime, timezone);
+
+  if (wHelp_agent || wHelp_form || wHelp_agent_input) {
+    if (!availability.isAvailable) {
+      subtitleEl.textContent = subtitleEl.getAttribute("data-offline");
+    } else {
+      subtitleEl.textContent = subtitleEl.getAttribute("data-online");
+    }
+  }
+
+  if (availability.isAvailable) {
+    wHelpChatAvailability.classList.add("avatar-active");
+    wHelpChatAvailability.classList.add("chat_help_analytics");
+    wHelpChatAvailability.classList.remove("avatar-inactive");
+    wHelpCheckButton.forEach(() => {
+      wHelpChatAvailability.classList.remove("chat_help_analytics");
+    });
+  } else {
+    wHelpCheckButton.forEach((whatsappForm) => {
+      whatsappForm.classList.remove("chat_help_analytics");
+      wHelpChatAvailability.classList.add("chat_help_analytics");
+    });
+    wHelpChatAvailability.classList.add("avatar-inactive");
+    wHelpChatAvailability.classList.remove("avatar-active");
+    wHelpChatAvailability.classList.remove("chat_help_analytics");
+  }
+}
+
+/******************** 10. ADD SUBJECT OR BODY TEXT ********************/
+(function ($) {
+  /* ========================
+     COMMON UTIL FUNCTIONS
+  ======================== */
+  function getBrowserName() {
+    const ua = navigator.userAgent;
+    if (ua.includes("Firefox")) return "Firefox";
+    if (ua.includes("SamsungBrowser")) return "Samsung Internet";
+    if (ua.includes("Opera") || ua.includes("OPR")) return "Opera";
+    if (ua.includes("Edg")) return "Edge";
+    if (ua.includes("Chrome")) return "Chrome";
+    if (ua.includes("Safari")) return "Safari";
+    return "Unknown";
+  }
+
+  function getUserData() {
+    return {
+      device: /Mobi|Android/i.test(navigator.userAgent) ? "Mobile" : "Desktop",
+      browser: getBrowserName(),
+      platform: navigator.platform,
+      screen: screen.width + "x" + screen.height,
+      language: navigator.language,
+      vendor: navigator.vendor,
+      url: window.location.href,
+      referrer: document.referrer,
+      ip: chat_help_frontend_scripts.ip,
+    };
+  }
+
+  /* ========================
+     GROUP MODAL (CLIPBOARD + PASTE INSTRUCTIONS)
+  ======================== */
+  function wHelpCopyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard
+        .writeText(text)
+        .catch(wHelpLegacyCopy.bind(null, text));
+    }
+    wHelpLegacyCopy(text);
+    return Promise.resolve();
+  }
+
+  function wHelpLegacyCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch (err) {}
+    document.body.removeChild(ta);
+  }
+
+  function wHelpEscapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function wHelpCloseGroupModal() {
+    const modal = document.querySelector(".wHelp-group-modal");
+    if (modal) modal.parentNode.removeChild(modal);
+    document.removeEventListener("keydown", wHelpGroupModalEsc);
+  }
+
+  function wHelpGroupModalEsc(e) {
+    if (e.key === "Escape") wHelpCloseGroupModal();
+  }
+
+  const WHELP_MODAL_STYLE_VARS = [
+    "--wHelp-color-primary",
+    "--wHelp-color-secondary",
+    "--text-color",
+    "--text-hover-color",
+  ];
+  function wHelpExtractStyleVars(el) {
+    const out = {};
+    const src = el && (el[0] || el);
+    if (!src || !src.style) return out;
+    WHELP_MODAL_STYLE_VARS.forEach((name) => {
+      const v = src.style.getPropertyValue(name);
+      if (v) out[name] = v.trim();
+    });
+    return out;
+  }
+  function wHelpStyleAttr(styleVars) {
+    const parts = [];
+    WHELP_MODAL_STYLE_VARS.forEach((name) => {
+      if (styleVars && styleVars[name]) parts.push(name + ":" + styleVars[name]);
+    });
+    return parts.length
+      ? ' style="' + wHelpEscapeHtml(parts.join(";")) + '"'
+      : "";
+  }
+
+  function wHelpShowGroupCopyModal(groupUrl, message, styleVars) {
+    wHelpCloseGroupModal();
+    wHelpCopyToClipboard(message || "");
+
+    const wrap = document.createElement("div");
+    wrap.className = "wHelp-group-modal";
+    wrap.innerHTML =
+      '<div class="wHelp-group-modal__overlay"></div>' +
+      '<div class="wHelp-group-modal__dialog"' + wHelpStyleAttr(styleVars) + ' role="dialog" aria-modal="true">' +
+        '<button type="button" class="wHelp-group-modal__close" aria-label="Close">&times;</button>' +
+        '<h3 class="wHelp-group-modal__title">Message copied!</h3>' +
+        '<p class="wHelp-group-modal__desc">Your message has been copied to the clipboard. Please paste it manually into the WhatsApp group chat.</p>' +
+        '<div class="wHelp-group-modal__instructions">' +
+          '<p><strong>Desktop:</strong></p>' +
+          '<p>Press <kbd>Ctrl&nbsp;+&nbsp;V</kbd> (Windows) or <kbd>Cmd&nbsp;+&nbsp;V</kbd> (Mac) in the message input field.</p>' +
+          '<p><strong>Mobile:</strong></p>' +
+          '<p>Long-press in the message input field and select "Paste".</p>' +
+        '</div>' +
+        '<a class="wHelp-group-modal__cta" href="' + wHelpEscapeHtml(groupUrl) + '" target="_blank" rel="noopener">GO TO WHATSAPP</a>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+
+    wrap
+      .querySelector(".wHelp-group-modal__overlay")
+      .addEventListener("click", wHelpCloseGroupModal);
+    wrap
+      .querySelector(".wHelp-group-modal__close")
+      .addEventListener("click", wHelpCloseGroupModal);
+    wrap
+      .querySelector(".wHelp-group-modal__cta")
+      .addEventListener("click", function () {
+        setTimeout(wHelpCloseGroupModal, 50);
+      });
+    document.addEventListener("keydown", wHelpGroupModalEsc);
+  }
+
+  /*
+   * Variation the shopper picked in the product page add-to-cart form, sent
+   * with form submissions so {productAttributes} names that variation.
+   */
+  function wHelpVariationId() {
+    return $("form.variations_form input[name=\"variation_id\"]").first().val() || "";
+  }
+
+  /* ========================
+     WHATSAPP NAVIGATION
+  ======================== */
+  /*
+   * Open the WhatsApp URL honouring the "Open in New Tab" setting.
+   *
+   * Both form flows only learn the URL after an AJAX round-trip, and a
+   * window.open() made from an async callback has lost the click's user
+   * activation — browsers then block the popup, or fall back to navigating the
+   * current tab, which is exactly the "WhatsApp opens in the same tab and the
+   * visitor leaves the site" report. So the tab is claimed SYNCHRONOUSLY while
+   * the submit handler is still running (wHelpOpenTarget) and only pointed at
+   * the real URL once the response lands (wHelpNavigate).
+   *
+   * If the browser blocks even the synchronous open (hard popup blocker),
+   * handle.win is null and we fall back to a plain window.open with the
+   * configured target, which is no worse than the old behaviour.
+   */
+  function wHelpOpenTarget() {
+    const target = chat_help_frontend_scripts.open_in_new_tab || "_blank";
+    if (target !== "_blank") return { target: target, win: null };
+    let win = null;
+    try {
+      win = window.open("", "_blank");
+    } catch (e) {
+      win = null;
+    }
+    return { target: target, win: win };
+  }
+
+  function wHelpNavigate(handle, url) {
+    if (!url) {
+      if (handle && handle.win) handle.win.close();
+      return;
+    }
+    if (handle && handle.win && !handle.win.closed) {
+      handle.win.location.href = url;
+      return;
+    }
+    window.open(url, (handle && handle.target) || "_blank");
+  }
+
+  /* ========================
+     FORM VALIDATION
+  ======================== */
+  /*
+   * Uses the browser's own field checks (required, type="email", …) instead of
+   * a validation library. The look is unchanged: an invalid field gets the
+   * `error` class and a `label.error` after it, whose text is the field's
+   * custom validation message (its title) or the browser's own message.
+   */
+  function wHelpFieldError(field) {
+    // Hidden fields are skipped, as the old validation library did.
+    if (!field.willValidate || !field.getClientRects().length) return "";
+    field.setCustomValidity("");
+    // validity.valid reads the state without firing "invalid" events
+    // (checkValidity() would, and the listener below would loop).
+    if (field.validity.valid) return "";
+    return field.getAttribute("title") || field.validationMessage;
+  }
+
+  function wHelpShowFieldError(field) {
+    const message = wHelpFieldError(field);
+    const errorId = (field.id || field.name) + "-error";
+    let label = document.getElementById(errorId);
+    if (!message) {
+      field.classList.remove("error");
+      field.removeAttribute("aria-invalid");
+      if (label) label.parentNode.removeChild(label);
+      return true;
+    }
+    field.classList.add("error");
+    field.setAttribute("aria-invalid", "true");
+    if (!label) {
+      label = document.createElement("label");
+      label.id = errorId;
+      label.className = "error";
+      label.setAttribute("for", field.id);
+      field.insertAdjacentElement("afterend", label);
+    }
+    label.textContent = message;
+    field.setAttribute("aria-describedby", errorId);
+    return false;
+  }
+
+  function wHelpValidateForm(form) {
+    form.setAttribute("novalidate", "novalidate");
+    form.dataset.wHelpValidated = "1";
+    let firstInvalid = null;
+    Array.prototype.forEach.call(
+      form.querySelectorAll("input, select, textarea"),
+      (field) => {
+        if (!wHelpShowFieldError(field) && !firstInvalid) firstInvalid = field;
+      },
+    );
+    if (firstInvalid) firstInvalid.focus();
+    return !firstInvalid;
+  }
+
+  // After the first submit, re-check a field as the visitor fixes it.
+  $(document).on(
+    "input change",
+    "form#wHelp_form [name], form#agent_input [name]",
+    function () {
+      if (this.form && this.form.dataset.wHelpValidated) wHelpShowFieldError(this);
+    },
+  );
+
+  // The browser's own error bubbles are replaced by the labels above.
+  document
+    .querySelectorAll("form#wHelp_form, form#agent_input")
+    .forEach((form) => form.setAttribute("novalidate", "novalidate"));
+
+  // Forms added later (e.g. loaded by AJAX) may still trigger the browser's
+  // own check before ours: show our labels instead of its bubbles.
+  document.addEventListener(
+    "invalid",
+    function (e) {
+      const form = e.target && e.target.form;
+      if (!form || !form.matches("form#wHelp_form, form#agent_input")) return;
+      e.preventDefault();
+      // One "invalid" event fires per bad field: validate the form once.
+      if (form.dataset.wHelpChecking) return;
+      form.dataset.wHelpChecking = "1";
+      setTimeout(() => delete form.dataset.wHelpChecking, 0);
+      wHelpValidateForm(form);
+    },
+    true,
+  );
+
+  /* ========================
+     FORM SUBMIT (GLOBAL)
+  ======================== */
+  $(document).on("submit", "form#wHelp_form", function (e) {
+    e.preventDefault();
+    const form = $(this);
+    if (!wHelpValidateForm(this)) return;
+
+    // Claimed here, while the submit gesture is still active — see wHelpOpenTarget.
+    const waTab = wHelpOpenTarget();
+
+    const submit_btn = form.find(".wHelp__send-message");
+    const number = submit_btn.data("number") || "";
+    const group = submit_btn.data("group") || "";
+    const whatsAppType = submit_btn.data("type") || "number";
+    const formData = form.serialize();
+    const userInfo = getUserData();
+    const currentUrl = window.location.href;
+    const currentTitle = document.title;
+    let product_attr = form.data("product_attr");
+    let agentName = $(document).find(".wHelp_bubble .info__name").text().trim();
+
+    $.post(
+      chat_help_frontend_scripts.ajaxurl,
+      {
+        action: "handle_form_submission",
+        data: formData,
+        userInfo,
+        nonce: chat_help_frontend_scripts.nonce,
+        product_id: product_attr,
+        variation_id: wHelpVariationId(),
+        current_url: currentUrl,
+        current_title: currentTitle,
+        agentName: agentName,
+        number: number,
+        group: group,
+        type: whatsAppType,
+      },
+      (response) => {
+        if (response.success) {
+          const data = response.data;
+          if (wHelpTracking.lead) wHelpTrack("lead", { number: number, group: group });
+          if (data.type === "group") {
+            // The group flow shows a copy modal instead of navigating, so the
+            // tab claimed on submit is not needed.
+            if (waTab.win && !waTab.win.closed) waTab.win.close();
+            wHelpShowGroupCopyModal(
+              data.whatsAppURL,
+              data.message,
+              wHelpExtractStyleVars(submit_btn),
+            );
+            form[0].reset();
+          } else {
+            wHelpNavigate(waTab, data.whatsAppURL);
+            form[0].reset();
+          }
+        } else {
+          if (waTab.win && !waTab.win.closed) waTab.win.close();
+          alert("Error processing request.");
+        }
+      },
+    ).fail(() => {
+      if (waTab.win && !waTab.win.closed) waTab.win.close();
+      alert("Unexpected error occurred.");
+    });
+  });
+  $(document).on("submit", "form#agent_input", function (e) {
+    e.preventDefault();
+    const form = $(this);
+    if (!wHelpValidateForm(this)) return;
+
+    // Claimed here, while the submit gesture is still active — see wHelpOpenTarget.
+    const waTab = wHelpOpenTarget();
+
+    const submit_btn = form.find(".send_agent_with_input");
+
+    const number = submit_btn.data("number") || "";
+    const group = submit_btn.data("group") || "";
+    const whatsAppType = submit_btn.data("type") || "number";
+    const formData = form.serialize();
+    const userInfo = getUserData();
+    const currentUrl = window.location.href;
+    const currentTitle = document.title;
+    let product_attr = form.data("product_attr");
+    let agentName = $(document).find(".wHelp_bubble .info__name").text().trim();
+
+    $.post(
+      chat_help_frontend_scripts.ajaxurl,
+      {
+        action: "handle_form_submission",
+        data: formData,
+        userInfo,
+        nonce: chat_help_frontend_scripts.nonce,
+        product_id: product_attr,
+        variation_id: wHelpVariationId(),
+        current_url: currentUrl,
+        current_title: currentTitle,
+        agentName: agentName,
+        number: number,
+        group: group,
+        type: whatsAppType,
+      },
+      (response) => {
+        if (response.success) {
+          const data = response.data;
+          if (wHelpTracking.lead) wHelpTrack("lead", { number: number, group: group });
+          if (data.type === "group") {
+            // The group flow shows a copy modal instead of navigating, so the
+            // tab claimed on submit is not needed.
+            if (waTab.win && !waTab.win.closed) waTab.win.close();
+            wHelpShowGroupCopyModal(
+              data.whatsAppURL,
+              data.message,
+              wHelpExtractStyleVars(submit_btn),
+            );
+            form[0].reset();
+          } else {
+            wHelpNavigate(waTab, data.whatsAppURL);
+            form[0].reset();
+          }
+        } else {
+          if (waTab.win && !waTab.win.closed) waTab.win.close();
+          alert("Error processing request.");
+        }
+      },
+    ).fail(() => {
+      if (waTab.win && !waTab.win.closed) waTab.win.close();
+      alert("Unexpected error occurred.");
+    });
+  });
+})(jQuery);
+
+/******************** 11. AUTO OPEN POPUP AFTER SECONDS ********************/
+const autoShowPopupFunc = () => {
+  if (autoShowPopup === "1") toggleChatBtn();
+};
+
+if (autoOpenPopupTimeout > 0)
+  setTimeout(autoShowPopupFunc, autoOpenPopupTimeout);
+else autoShowPopupFunc();
+
+document.addEventListener("DOMContentLoaded", function () {
+  const urlParams = new URLSearchParams(window.location.search);
+  const activeTab = urlParams.get("tab");
+
+  if (activeTab) {
+    document.querySelectorAll("#tab-menu a").forEach((tab) => {
+      tab.classList.remove("active");
+    });
+    const targetTab = document.querySelector(`[data-id="${activeTab}-tab"]`);
+    if (targetTab) {
+      targetTab.classList.add("active");
+      const section = document.querySelector(`#${activeTab}`);
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }
+});
+
+
+window.searchUser = searchUser;
+})();

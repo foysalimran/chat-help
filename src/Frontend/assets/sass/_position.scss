@@ -1,0 +1,44 @@
+// POSITIONING
+.wHelp_bubble {
+  z-index: 99999999999;
+  position: fixed;
+  .tooltip_text {
+    right: 100%;
+    left: auto;
+    margin-right: 10px;
+  }
+  &.right_bottom {
+    bottom: var(--right_bottom_value_bottom);
+    right: var(--right_bottom_value_right);
+  }
+  &.left_bottom {
+    bottom: var(--left_bottom_value_bottom);
+    left: var(--left_bottom_value_left);
+    .wHelp__popup,
+    .wHelp-multi__popup {
+      right: auto;
+    }
+  }
+  &.right_middle {
+    right: var(--right_middle_value_right);
+    top: auto;
+    bottom: 50%;
+    left: auto;
+    &.wHelp-show {
+      bottom: 20%;
+    }
+  }
+  &.left_middle {
+    left: var(--left_middle_value_left);
+    top: auto;
+    bottom: 50%;
+    right: auto;
+    &.wHelp-show {
+      bottom: 20%;
+    }
+    .wHelp__popup,
+    .wHelp-multi__popup {
+      right: auto;
+    }
+  }
+}

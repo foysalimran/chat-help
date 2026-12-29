@@ -1,0 +1,3225 @@
+<?php
+
+/**
+ * Shared "FLOATING CHAT" tab definitions used by both the Global Chat
+ * settings page (GlobalOptions) and the per-widget Chat Layout editor
+ * (WidgetOptions) — extracted because the two pages previously duplicated
+ * ~2500 nearly-identical lines (General / Header & Footer / Button / Style),
+ * which had already drifted out of sync in a few spots. Now there is exactly
+ * one place to edit a shared field, and the two real differences between the
+ * two contexts are explicit `$isGlobal` branches instead of copy-paste drift:
+ *
+ *  - Only the global widget can be fully "Disabled" (chat_layout's `off`
+ *    option) — a saved Chat Layout is either published or trashed, so it has
+ *    no equivalent state.
+ *  - Only the global widget has site-wide "Others" (visibility-by-content-type)
+ *    and "Backup" tabs — a Chat Layout's targeting is handled by the separate
+ *    "Assign Chats" page instead, and Backup only makes sense once, globally.
+ *
+ * @link       https://themeatelier.net
+ * @since      1.0.0
+ *
+ * @package    chat-help
+ * @subpackage chat-help/src/Admin/Views/Fields
+ * @author     ThemeAtelier<themeatelierbd@gmail.com>
+ */
+
+namespace ThemeAtelier\ChatHelp\Admin\Views\Fields;
+
+if (! defined('ABSPATH')) {
+    die;
+}
+
+class FloatingChatFields
+{
+    /**
+     * @param array $timezones Timezone options list (passed through untouched).
+     * @param bool  $isGlobal  True for the Global Chat settings page; false for
+     *                         the per-widget Chat Layout editor.
+     * @return array The `section_tab` field's `tabs` array.
+     */
+    public static function tabs($timezones, $isGlobal = true)
+    {
+        // Only the global widget can be fully "Disabled" — a saved Chat
+        // Layout is either published or trashed, so it has no equivalent
+        // "off" state.
+        $chat_layout_options = array(
+            'off' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/off.svg',
+                'text'            => esc_html__('Disable Chat', 'chat-help'),
+                'option_demo_url' => '',
+            ),
+            'form' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/single_form.svg',
+                'text'            => esc_html__('Form Chat', 'chat-help'),
+                'option_demo_url' => CHAT_HELP_DEMO_URL . 'single-form',
+                'class'           => ' wrapper_class_form',
+            ),
+            'agent' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/single_agent.svg',
+                'text'            => esc_html__('Single Agent', 'chat-help'),
+                'option_demo_url' => CHAT_HELP_DEMO_URL . 'single-agent',
+            ),
+            'agent_input' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/agent_with_input.svg',
+                'text'            => esc_html__('Pre-Chat Message', 'chat-help'),
+                'option_demo_url' => CHAT_HELP_DEMO_URL . 'pre-chat-message/',
+                'class'           => ' wrapper_class_form',
+            ),
+            'button' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/simple_button.svg',
+                'text'            => esc_html__('Chat Button', 'chat-help'),
+                'option_demo_url' => CHAT_HELP_DEMO_URL . 'floating-button/?ref=1',
+            ),
+            'multi' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/multi_agent.svg',
+                'text'            => esc_html__('Multi-Agent', 'chat-help'),
+                'option_demo_url' => CHAT_HELP_DEMO_URL . 'multi-agents-list',
+            ),
+            'multi_agent_form' => array(
+                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/multi_agent_form.svg',
+                'text'            => esc_html__('Multi-Agent Form', 'chat-help'),
+                'option_demo_url' => CHAT_HELP_DEMO_URL . 'multi-agent-form',
+                'class'           => ' wrapper_class_form',
+            ),
+        );
+        if (!$isGlobal) {
+            unset($chat_layout_options['off']);
+        }
+
+        $tabs = array(
+                            array(
+                                'title' => esc_html__('General', 'chat-help'),
+                                'icon'  => 'icofont-gears',
+                                'fields' => array(
+                                    array(
+                                        'id' => 'chat_layout',
+                                        'type' => 'layout_preset',
+                                        'title' => esc_html__('Choose Your Chat Experience', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose how your WhatsApp chat appears.', 'chat-help') .
+                                            '</div>',
+
+                                        'class'   => 'chat-help-layout-preset',
+                                        'options' => $chat_layout_options,
+                                        'default' => 'form',
+                                    ),
+                                    array(
+                                        // A notice, not a heading: this is prose
+                                        // explaining a consequence, and `subheading`
+                                        // rendered it as a large bold title.
+                                        'type' => 'submessage',
+                                        'style'   => 'info',
+                                        'content' => esc_html__('By "Disable Chat" option selected, the floating chat feature will be disabled. However, you can still use other functionalities, including the WooCommerce button, shortcodes, and button blocks provided by the plugin.', 'chat-help'),
+                                        'dependency' => array('chat_layout', '==', 'off'),
+                                    ),
+                                    // adding contact number
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('WhatsApp Account', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id' => 'type_of_whatsapp',
+                                        'type' => 'radio',
+                                        'inline' => true,
+                                        'class' => 'chat_help_type_of_whatsapp',
+                                        'title' => esc_html__('WhatsApp Type', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Select “Number” to receive direct messages, or “Group” to let people join your WhatsApp group.', 'chat-help') . '</div>',
+                                        'options'    => array(
+                                            'number' => 'Number',
+                                            'group' => 'Group',
+                                        ),
+                                        'default' => 'number',
+
+                                        'dependency' =>  array(
+                                            array('chat_layout', 'not-any', 'multi,multi_agent_form', 'any'),
+                                        ),
+                                    ),
+                                    WhatsAppFields::number('opt-number', array(
+                                        array('chat_layout', 'not-any', 'multi,multi_agent_form', 'any'),
+                                        array('type_of_whatsapp',   '!=', 'group', 'visible'),
+                                    )),
+
+                                    WhatsAppFields::group('opt-group', array(
+                                        array('chat_layout',   'not-any', 'multi,multi_agent_form', 'visible'),
+                                        array('type_of_whatsapp',   '==', 'group', 'visible'),
+                                    )),
+                                    /************************************
+                                     * MULTI AGENTS ITEMS SETTINGS
+                                     *************************************/
+                                    // Show search field
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Agents', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id' => 'bubble-search',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Show Search Field', 'chat-help'),
+                                        'title_help' => ' <div class="chat-help-info-label">' . esc_html__('Show or hide the search box. This helps visitors quickly find an agent when you have many agents.', 'chat-help') . '</div>',
+                                        'default' => true,
+                                        'text_on' => esc_html__('Yes', 'chat-help'),
+                                        'text_off' => esc_html__('No', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                    ),
+                                    // Chat agents
+                                    array(
+                                        'id' => 'opt-chat-agents',
+                                        'type' => 'group',
+                                        'title' => esc_html__('Chat Agents', 'chat-help'),
+                                        'title_help' =>
+                                        esc_html__('Add and manage your chat agents. Each agent can have a name, photo, WhatsApp type (number or group), pre-filled message, timezone, availability, designation, and custom online/offline text. You can add as many agents as you need.', 'chat-help'),
+
+                                        'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                        'fields' => array(
+                                            array(
+                                                'id' => 'agent-name',
+                                                'type' => 'text',
+                                                'title' => esc_html__('Agent Name', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter the agent’s name.', 'chat-help') . '</div>',
+                                            ),
+
+                                            // agent designation
+                                            array(
+                                                'id' => 'agent-designation',
+                                                'type' => 'text',
+                                                'title' => esc_html__('Agent Designation', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' .
+                                                    esc_html__('Enter the agent’s designation or role (e.g., Sales Manager, Support Agent).', 'chat-help') .
+                                                    '</div>',
+                                            ),
+
+                                            array(
+                                                'id'    => 'agent-photo',
+                                                'type'  => 'media',
+                                                'title' => esc_html__('Agent Photo', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Upload or select an image to use as the agent’s photo.', 'chat-help') . '</div>',
+                                                'placeholder' => CHAT_HELP_DIR_URL . 'src/Frontend/assets/image/user.webp',
+                                                'library' => 'image',
+                                                'preview' => true,
+                                            ),
+
+                                            array(
+                                                'id' => 'agent_type_of_whatsapp',
+                                                'type' => 'radio',
+                                                'inline' => true,
+                                                'class' => 'chat_help_type_of_whatsapp',
+                                                'title' => esc_html__('WhatsApp Type', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Select "Number" to receive direct messages or "Group" to let people join your WhatsApp group.', 'chat-help') . '</div>',
+                                                'options'    => array(
+                                                    'number' => esc_html__('Number', 'chat-help'),
+                                                    'group' => esc_html__('Group', 'chat-help'),
+                                                ),
+                                                'default' => 'number',
+                                                'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                            ),
+                                            array(
+                                                'id' => 'agent-number',
+                                                'type' => 'text',
+                                                'class' => 'chat_help_number',
+                                                'title' => esc_html__('WhatsApp Number for Agent', 'chat-help'),
+                                                'desc' => esc_html__('WhatsApp number in international format.', 'chat-help'),
+                                                'chat-help',
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Add your WhatsApp number including the country code, e.g. +880123456189.', 'chat-help') . '</div> ',
+                                                'dependency' => array('agent_type_of_whatsapp',   '==', 'number'),
+                                            ),
+                                            array(
+                                                'id' => 'agent-group',
+                                                'type' => 'text',
+                                                'class' => 'chat_help_group',
+                                                'title' => esc_html__('WhatsApp Group', 'chat-help'),
+                                                'desc' => 'WhatsApp group link.',
+                                                'chat-help',
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Invite your visitors to join your WhatsApp group.', 'chat-help') . '</div> ',
+                                                'dependency' => array('agent_type_of_whatsapp',   '==', 'group'),
+                                            ),
+                                            array(
+                                                'id'         => 'agent-lead-email',
+                                                'type'       => 'text',
+                                                'title'      => esc_html__('Agent Email for Leads', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Optional. With "Email New Leads" and "Also Email the Agent" on (Leads section), form leads sent to this agent are emailed here too. Separate several addresses with commas.', 'chat-help') . '</div>',
+                                            ),
+
+                                            // Predefined text
+                                            array(
+                                                'id'    => 'prefilled_message',
+                                                // Matches the single-agent layout's own pre-filled message, so a
+                                                // multi-agent install does not ship every agent with a blank one.
+                                                'default' => __('Hello! I have a question about {currentTitle}.', 'chat-help'),
+                                                'type'  => 'textarea',
+                                                'title' => esc_html__('Pre-filled Message', 'chat-help'),
+                                                'title_help' => wp_kses_post('<div class="chat-help-info-label">' . esc_html__('Write a friendly, pre-filled message that will appear when users start a chat with this agent. Example: “Hi! I have a question about your services.”', 'chat-help') . '</div> '),
+                                                // The token list renders as a searchable picker beside the field
+                                                // (see MessageTemplateField) rather than as a wall of text under it.
+                                                'variables' => 'global',
+                                                // Hidden on Multi-Agent Form: that layout builds its message from the
+                                                // Form Message Template and never reads a per-agent
+                                                // pre-filled message (MultiFormTemplate.php assigns
+                                                // $agent_message and never uses it), so the field was
+                                                // asking for a value that could not take effect.
+                                                'dependency' => array('chat_layout|agent_type_of_whatsapp', 'not-any|==', 'multi_agent_form|number', 'any'),
+                                            ),
+
+                                            // changeing timezone
+                                            array(
+                                                'id' => 'agent-timezone',
+                                                'type' => 'select',
+                                                'title' => esc_html__('Timezone', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' .
+                                                    esc_html__('Select the agent’s timezone. This ensures availability times are shown correctly, even if the user is in a different timezone.', 'chat-help') . '</div>',
+
+                                                'chosen' => true,
+                                                'placeholder' => esc_html__('Select Timezone', 'chat-help'),
+                                                'options' => $timezones,
+                                            ),
+
+                                            // Add availablity
+                                            array(
+                                                'id' => 'opt-availablity',
+                                                'type' => 'tabbed',
+                                                'title' => esc_html__('Availability', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Set the agent’s available hours using 24-hour format (e.g., From 00:00 to 23:59). To mark a full day as unavailable, use 00:00 for both From and To values.', 'chat-help') . '</div>',
+
+                                                // sunday
+                                                'tabs' => array(
+                                                    array(
+                                                        'title' => esc_html__('Sunday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-sunday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+                                                    // monday
+                                                    array(
+                                                        'title' => esc_html__('Monday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-monday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+                                                    // tuesday
+                                                    array(
+                                                        'title' => esc_html__('Tuesday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-tuesday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+                                                    // wednesday
+                                                    array(
+                                                        'title' => esc_html__('Wednesday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-wednesday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+
+                                                    // thursday
+                                                    array(
+                                                        'title' => esc_html__('Thursday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-thursday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+
+                                                    // friday
+                                                    array(
+                                                        'title' => esc_html__('Friday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-friday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+
+                                                    // thursday
+                                                    array(
+                                                        'title' => esc_html__('Saturday', 'chat-help'),
+                                                        'fields' => array(
+                                                            array(
+                                                                'id' => 'availablity-saturday',
+                                                                'type' => 'datetime',
+                                                                'from_to' => true,
+                                                                'settings' => array(
+                                                                    'noCalendar' => true,
+                                                                    'enableTime' => true,
+                                                                    'dateFormat' => 'H:i',
+                                                                    'time_24hr' => true,
+                                                                ),
+                                                            ),
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+
+                                            array(
+                                                'id' => 'agent-online-text',
+                                                'type' => 'text',
+                                                'title' => esc_html__('Agent Online Text', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Set the text that will be shown when the agent is available/online (e.g., “I am Online”).', 'chat-help') . '</div>',
+                                            ),
+
+                                            array(
+                                                'id' => 'agent-offline-text',
+                                                'type' => 'text',
+                                                'title' => esc_html__('Agent Offline Text', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Set the text that will be shown when the agent is unavailable/offline (e.g., “I am Offline”).', 'chat-help') . '</div>',
+                                            ),
+                                            array(
+                                                'id' => 'submit_button_text',
+                                                'type' => 'text',
+                                                'title' => esc_html__('Submit Button Text', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Enter the text to display on the submit button text.', 'chat-help') .
+                                                    '</div>',
+                                                'default' => esc_html__('Send Message', 'chat-help'),
+
+                                                'dependency' => array('chat_layout', 'any', 'multi_agent_form', true),
+                                            ),
+                                            array(
+                                                'id' => 'submit_button_icon',
+                                                'type' => 'button_set',
+                                                'title' => esc_html__('Submit Button Icon', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Select an icon to display before the submit button icon.', 'chat-help') . '</div>',
+
+                                                'options' => array(
+                                                    'icofont-brand-whatsapp'    => array(
+                                                        'option_name' => '<i class="icofont-brand-whatsapp"></i>',
+                                                    ),
+                                                    'icofont-whatsapp'    => array(
+                                                        'option_name' => '<i class="icofont-whatsapp"></i>',
+                                                    ),
+                                                    'icofont-live-support'    => array(
+                                                        'option_name' => '<i class="icofont-live-support"></i>',
+                                                    ),
+                                                    'icofont-ui-messaging'    => array(
+                                                        'option_name' => '<i class="icofont-ui-messaging"></i>',
+                                                    ),
+                                                    'icofont-telegram'    => array(
+                                                        'option_name' => '<i class="icofont-telegram"></i>',
+                                                    ),
+                                                    'icofont-paper-plane'    => array(
+                                                        'option_name' => '<i class="icofont-paper-plane"></i>',
+                                                    ),
+                                                    'no_icon'    => array(
+                                                        'option_name' => esc_html__('No Icon', 'chat-help'),
+                                                    ),
+                                                    'native'    => array(
+                                                        'option_name' => esc_html__('Native', 'chat-help'),
+                                                    ),
+                                                    'custom'    => array(
+                                                        'option_name' => esc_html__('Custom', 'chat-help'),
+                                                    ),
+                                                ),
+                                                'default' => 'icofont-brand-whatsapp',
+                                                'dependency' => array('chat_layout', 'any', 'multi_agent_form', true),
+                                            ),
+                                            array(
+                                                'id' => 'submit_button_icon_native',
+                                                'type' => 'icon',
+                                                'title' => esc_html__('Submit Button Native Icon', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Choose a native icon from the built-in icon library to display before the send message button text.', 'chat-help') .
+                                                    '</div>',
+
+                                                'default' => 'icofont-brand-whatsapp',
+                                                'dependency' => array('chat_layout|submit_button_icon', 'any|', 'multi_agent_form|native', true),
+                                            ),
+                                            array(
+                                                'id' => 'submit_button_icon_custom',
+                                                'type' => 'media',
+                                                'title' => esc_html__('Submit Button Custom Icon', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Upload or select a custom icon from your media library to display before the send message button text.', 'chat-help') .
+                                                    '</div>',
+
+                                                'dependency' => array('chat_layout|submit_button_icon', 'any|', 'multi_agent_form|custom', true),
+                                            ),
+                                        ),
+                                        'default' => array(
+                                            array(
+                                                'agent-name' => esc_html__('Sarah C. Patrick', 'chat-help'),
+                                                'agent_type_of_whatsapp' => 'number',
+                                                'agent-number' => '',
+                                                'agent-designation' => esc_html__('Technical support', 'chat-help'),
+                                                'agent-online-text' => esc_html__('I am online', 'chat-help'),
+                                                'agent-offline-text' => esc_html__('I am offline', 'chat-help'),
+                                                'submit_button_text' => esc_html__('Send Message', 'chat-help'),
+                                                'submit_button_icon' => 'icofont-brand-whatsapp',
+                                                // Initials by default. The photo below is still seeded, so
+                                                // switching this row to Custom shows it immediately —
+                                                // but a fresh install leads with the avatar rather than
+                                                // stock faces. Declared explicitly (not left absent)
+                                                // because MultiTemplate infers 'custom' from the presence
+                                                // of a photo, which made the admin and the preview
+                                                // disagree about what the row was using.
+                                                'agent_photo_type' => 'default',
+                                                'agent-photo' => [
+                                                    "url" => CHAT_HELP_DIR_URL . 'src/Frontend/assets/image/user.webp',
+                                                ]
+                                            ),
+                                            array(
+                                                'agent-name' => esc_html__('Patricia J. Hunt', 'chat-help'),
+                                                'agent_type_of_whatsapp' => 'number',
+                                                'agent-number' => '',
+                                                'agent-designation' => esc_html__('Marketing support', 'chat-help'),
+                                                'agent-online-text' => esc_html__('I am online', 'chat-help'),
+                                                'agent-offline-text' => esc_html__('I am offline', 'chat-help'),
+                                                'submit_button_text' => esc_html__('Send Message', 'chat-help'),
+                                                'submit_button_icon' => 'icofont-brand-whatsapp',
+                                                // Initials by default. The photo below is still seeded, so
+                                                // switching this row to Custom shows it immediately —
+                                                // but a fresh install leads with the avatar rather than
+                                                // stock faces. Declared explicitly (not left absent)
+                                                // because MultiTemplate infers 'custom' from the presence
+                                                // of a photo, which made the admin and the preview
+                                                // disagree about what the row was using.
+                                                'agent_photo_type' => 'default',
+                                                'agent-photo' => [
+                                                    "url" => CHAT_HELP_DIR_URL . 'src/Frontend/assets/image/agent1.webp',
+                                                ]
+                                            ),
+                                            array(
+                                                'agent-name' => esc_html__('Frederic M. Tune', 'chat-help'),
+                                                'agent_type_of_whatsapp' => 'number',
+                                                'agent-number' => '',
+                                                'agent-designation' => esc_html__('Sales support', 'chat-help'),
+                                                'agent-online-text' => esc_html__('I am online', 'chat-help'),
+                                                'agent-offline-text' => esc_html__('I am offline', 'chat-help'),
+                                                'submit_button_text' => esc_html__('Send Message', 'chat-help'),
+                                                'submit_button_icon' => 'icofont-brand-whatsapp',
+                                                // Initials by default. The photo below is still seeded, so
+                                                // switching this row to Custom shows it immediately —
+                                                // but a fresh install leads with the avatar rather than
+                                                // stock faces. Declared explicitly (not left absent)
+                                                // because MultiTemplate infers 'custom' from the presence
+                                                // of a photo, which made the admin and the preview
+                                                // disagree about what the row was using.
+                                                'agent_photo_type' => 'default',
+                                                'agent-photo' => [
+                                                    "url" => CHAT_HELP_DIR_URL . 'src/Frontend/assets/image/agent2.webp',
+                                                ]
+                                            ),
+                                            array(
+                                                'agent-name' => esc_html__('Douglas A. Smith', 'chat-help'),
+                                                'agent_type_of_whatsapp' => 'number',
+                                                'agent-number' => '',
+                                                'agent-designation' => esc_html__('Product manager', 'chat-help'),
+                                                'agent-online-text' => esc_html__('I am online', 'chat-help'),
+                                                'agent-offline-text' => esc_html__('I am offline', 'chat-help'),
+                                                'submit_button_text' => esc_html__('Send Message', 'chat-help'),
+                                                'submit_button_icon' => 'icofont-brand-whatsapp',
+                                                // Initials by default. The photo below is still seeded, so
+                                                // switching this row to Custom shows it immediately —
+                                                // but a fresh install leads with the avatar rather than
+                                                // stock faces. Declared explicitly (not left absent)
+                                                // because MultiTemplate infers 'custom' from the presence
+                                                // of a photo, which made the admin and the preview
+                                                // disagree about what the row was using.
+                                                'agent_photo_type' => 'default',
+                                                'agent-photo' => [
+                                                    "url" => CHAT_HELP_DIR_URL . 'src/Frontend/assets/image/agent3.webp',
+                                                ]
+                                            ),
+                                            array(
+                                                'agent-name' => esc_html__('Garland D. Homer', 'chat-help'),
+                                                'agent_type_of_whatsapp' => 'number',
+                                                'agent-number' => '',
+                                                'agent-designation' => esc_html__('Technical support', 'chat-help'),
+                                                'agent-online-text' => esc_html__('I am online', 'chat-help'),
+                                                'agent-offline-text' => esc_html__('I am offline', 'chat-help'),
+                                                'submit_button_text' => esc_html__('Send Message', 'chat-help'),
+                                                'submit_button_icon' => 'icofont-brand-whatsapp',
+                                                // Initials by default. The photo below is still seeded, so
+                                                // switching this row to Custom shows it immediately —
+                                                // but a fresh install leads with the avatar rather than
+                                                // stock faces. Declared explicitly (not left absent)
+                                                // because MultiTemplate infers 'custom' from the presence
+                                                // of a photo, which made the admin and the preview
+                                                // disagree about what the row was using.
+                                                'agent_photo_type' => 'default',
+                                                'agent-photo' => [
+                                                    "url" => CHAT_HELP_DIR_URL . 'src/Frontend/assets/image/agent1.webp',
+                                                ]
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id' => 'agent_view',
+                                        'type' => 'layout_preset',
+                                        'title' => esc_html__('Agents View', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Choose how agents are displayed. List view shows agents in a vertical list, while Grid view displays them in a card-style layout.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'list' => array(
+                                                'image'   => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/agent_list.svg',
+                                                'text'            => esc_html__('List', 'chat-help'),
+                                                'option_demo_url' => CHAT_HELP_DEMO_URL . 'multi-agents-list/',
+                                            ),
+                                            'grid' => array(
+                                                'image'   => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/agent_grid.svg',
+                                                'text'            => esc_html__('Grid', 'chat-help'),
+                                                'option_demo_url' => CHAT_HELP_DEMO_URL . 'multi-agents-grid',
+                                            ),
+                                        ),
+                                        'default' => 'list',
+                                        'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                    ),
+                                    /************************************
+                                     * SINGLE FORM SETTINGS
+                                     *************************************/
+                                    // Form Fields for Form Layout
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Form', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id'        => 'form_editor',
+                                        'type'      => 'group',
+                                        'title' => esc_html__('Form Fields', 'chat-help'),
+                                        'accordion_title_number' => true,
+                                        'title_help' => '<div class="chat-help-info-label">' .  esc_html__('Add and customize the input fields for your WhatsApp form.', 'chat-help') .  '</div>',
+                                        'class' => 'chat-help-form-fields-wrapper',
+                                        'accordion_title_by' => 'label',
+                                        'dependency' => array('chat_layout', 'any', 'form,multi_agent_form', 'any'),
+                                        'fields'    => array(
+                                            array(
+                                                'id'    => 'field_select',
+                                                'type'  => 'select',
+                                                'class' => 'field_select_items_select',
+                                                'title' => esc_html__('Field Type', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Select the type of form field you want to add (Text, Email, Phone Number, Textarea, or Select). Each field type allows you to collect different kinds of user input.', 'chat-help') .
+                                                    '</div>',
+
+                                                'options' => array(
+                                                    'text' => esc_html__('Text', 'chat-help'),
+                                                    'email' => esc_html__('Email', 'chat-help'),
+                                                    'phone_number' => esc_html__('Phone Number', 'chat-help'),
+                                                    'textarea' => esc_html__('Textarea', 'chat-help'),
+                                                    'select' => esc_html__('Select', 'chat-help'),
+                                                ),
+                                                'attributes' => array(
+                                                    'style' => 'min-width: 250px;',
+                                                ),
+                                            ),
+
+                                            array(
+                                                'id'    => 'label',
+                                                'type'  => 'text',
+                                                'class' => 'field_select_label',
+                                                'title' => esc_html__('Label', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Enter the label text for this field.', 'chat-help') .
+                                                    '</div>' .
+                                                    '<div>' .
+                                                    esc_html__('The label appears above or beside the input field and helps users understand what information to provide.', 'chat-help') .
+                                                    '</div>',
+
+                                                'placeholder' => esc_html__('Field Label', 'chat-help'),
+                                            ),
+                                            array(
+                                                'id'    => 'placeholder',
+                                                'type'  => 'text',
+                                                'title' => esc_html__('Placeholder', 'chat-help'),
+                                                'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter the placeholder text for this field.', 'chat-help') . '</div>' . '<div>' . esc_html__('The placeholder appears inside the input box and disappears when the user types.', 'chat-help') . '</div>',
+
+
+                                                'placeholder' => esc_html__('E.g. placeholder', 'chat-help'),
+                                                'dependency' => array('field_select', '!=', 'select'),
+                                            ),
+                                            array(
+                                                'id'    => 'select_default_option',
+                                                'type'  => 'text',
+                                                'title'   => esc_html__('Default Placeholder', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Set a default placeholder option for the select dropdown (e.g., "Select Option"). This option will appear as the first unselectable choice until the user picks a value.', 'chat-help') .
+                                                    '</div>',
+                                                'desc'    => esc_html__('Leave blank if you don\'t want to display a default placeholder option.', 'chat-help'),
+                                                'default' => esc_html__('Select Option', 'chat-help'),
+
+                                                'dependency' => array('field_select', '==', 'select'),
+                                            ),
+                                            array(
+                                                'id'     => 'select_options',
+                                                'type'   => 'repeater',
+                                                'title'  => esc_html__('Select Options', 'chat-help'),
+                                                'dependency' => array('field_select', '==', 'select'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Add the options that will appear in the select dropdown. You can add as many options as needed using the repeater.', 'chat-help') .
+                                                    '</div>',
+                                                'fields' => array(
+                                                    array(
+                                                        'id'    => 'option',
+                                                        'type'  => 'text',
+                                                        'title' => esc_html__('Option', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enter the label for this option. Each entry becomes a selectable choice in the dropdown list.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                ),
+                                            ),
+
+                                            array(
+                                                'id'      => 'required',
+                                                'type'    => 'checkbox',
+                                                'title' => esc_html__('Required', 'chat-help'),
+                                                'title_help' =>
+                                                '<div class="chat-help-info-label">' .
+                                                    esc_html__('Check this option to make the field mandatory. Users will not be able to submit the form without filling in this field.', 'chat-help') .
+                                                    '</div>',
+
+                                                'default' => true,
+                                                'dependency' => array('field_select', '!=', 'select'),
+                                            ),
+                                            array(
+                                                'id'      => 'custom_validation_message',
+                                                'type'    => 'text',
+                                                'title'   => esc_html__('Custom Validation Message', 'chat-help'),
+                                                'title_help' =>
+                                                '<div>' .
+                                                    esc_html__('Set a custom error message that will appear if the user leaves this required field empty or enters invalid data.', 'chat-help') .
+                                                    '</div>',
+
+                                            ),
+                                        ),
+                                        'default'   => array(
+                                            array(
+                                                'field_select'      => 'text',
+                                                'label'             => esc_html__('Name', 'chat-help'),
+                                                'placeholder'       => esc_html__('Your Name', 'chat-help'),
+                                                'required'          => true,
+                                            ),
+                                            array(
+                                                'field_select'      => 'textarea',
+                                                'label'             => esc_html__('Message', 'chat-help'),
+                                                'placeholder'       => esc_html__('Your Message', 'chat-help'),
+                                                'required'          => true,
+                                            ),
+                                        ),
+                                    ),
+
+                                    array(
+                                        'id' => 'chat_input_label',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Input Label', 'chat-help'),
+                                        'title_help' => ' <div class="chat-help-info-label">' . esc_html__('Show or hide labels above form fields.', 'chat-help') . '</div>',
+                                        'text_on' => esc_html__('Show', 'chat-help'),
+                                        'text_off' => esc_html__('Hide', 'chat-help'),
+                                        'text_width' => 80,
+                                        'dependency' => array('chat_layout', 'any', 'form,multi_agent_form', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'whatsapp_message_template',
+                                        // 'form' also offers a token per configured Form Field.
+                                        'variables' => 'form',
+                                        'type' => 'textarea',
+                                        'title' => esc_html__('Form Message Template', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .  esc_html__('Customize the WhatsApp message template sent after form submission.', 'chat-help') . '</div>' . ' ' . esc_html__('Use {form_fields} to include all fields, or insert specific variables (e.g., {name}, {message}) for more control.', 'chat-help') .      '</br>',
+                                        'default' => "Hello! \nI’d like to get in touch regarding {currentTitle}.\nHere are my details:\n{form_fields}  {PRODUCT_START}\nProduct: {productName}\nPrice: {productPrice}{PRODUCT_END}",
+                                        'desc' => '<div class="message_variables"></div>',
+                                        'dependency' => array('chat_layout', 'any', 'form,multi_agent_form', 'any'),
+                                    ),
+
+                                    /************************************
+                                     * SINGLE AGENT WITHOUT FORM
+                                     *************************************/
+
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Chat Content', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id' => 'show_current_time',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Current Time', 'chat-help'),
+                                        'title_help' => ' <div class="chat-help-info-label">' . esc_html__('Enable to display the current time before the agent’s message.', 'chat-help') . '</div>',
+                                        'default' => true,
+                                        'dependency' => array('chat_layout', 'any', 'agent,agent_input', 'any'),
+                                        'text_on'    => esc_html__('Enabled', 'chat-help'),
+                                        'text_off'   => esc_html__('Disabled', 'chat-help'),
+                                        'text_width' => 100
+                                    ),
+
+                                    // message from agent
+                                    array(
+                                        'id'    => 'agent-message',
+                                        'type'  => 'textarea',
+                                        'title' => esc_html__('Message From Agent', 'chat-help'),
+                                        'title_help' => wp_kses_post(' <div class="chat-help-info-label">' . esc_html__('Add a custom message to display inside the agent’s message box.', 'chat-help') . '</div>  '),
+                                        'default' => esc_html__('Hello Welcome to {siteTitle}! Click the button below to start chatting with us on WhatsApp.', 'chat-help'),
+                                        // The token list renders as a searchable picker beside the field
+                                        // (see MessageTemplateField) rather than as a wall of text under it.
+                                        'variables' => 'global',
+                                        'dependency' => array('chat_layout', 'any', 'agent', 'any'),
+                                    ),
+                                    array(
+                                        'id'    => 'agent_with_input_message',
+                                        'type'  => 'textarea',
+                                        'title' => esc_html__('Message From Agent', 'chat-help'),
+                                        'title_help' => wp_kses_post(' <div class="chat-help-info-label">' . esc_html__('Add a custom message to display inside the agent’s message box.', 'chat-help') . '</div>  '),
+                                        'default' => esc_html__('Hello and Welcome. Is there anything I can help you with?', 'chat-help'),
+                                        // The token list renders as a searchable picker beside the field
+                                        // (see MessageTemplateField) rather than as a wall of text under it.
+                                        'variables' => 'global',
+                                        'dependency' => array('chat_layout', 'any', 'agent_input', 'any'),
+                                    ),
+                                    array(
+                                        'id'    => 'agent_input_placeholder',
+                                        'type'  => 'text',
+                                        'title' => esc_html__('Input Placeholder', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter the placeholder text for this field.', 'chat-help') . '</div>' . '<div>' . esc_html__('The placeholder appears inside the input box and disappears when the user types.', 'chat-help') . '</div>',
+                                        'default' => esc_html__('Enter your message', 'chat-help'),
+                                        'placeholder' => esc_html__('Enter your message', 'chat-help'),
+                                        'dependency' => array(
+                                            array('chat_layout', '==', 'agent_input', 'any'),
+                                            array('type_of_whatsapp',   '!=', 'group', 'visible'),
+                                        ),
+                                    ),
+                                    array(
+                                        'id'      => 'agent_input_required',
+                                        'type'    => 'checkbox',
+                                        'title' => esc_html__('Required', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Check this option to make the field mandatory. Users will not be able to submit the form without filling in this field.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => true,
+                                        'dependency' => array(
+                                            array('chat_layout', '==', 'agent_input', 'any'),
+                                            array('type_of_whatsapp',   '!=', 'group', 'visible'),
+                                        ),
+                                    ),
+                                    array(
+                                        'id'    => 'agent_with_input_prefilled_message',
+                                        'type'  => 'textarea',
+                                        'title' => esc_html__('Pre-filled Message', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Write a friendly, pre-filled message that appears when users click the chat bubble.', 'chat-help') . ' ' . esc_html__('Example: "Hi! I have a question about your services."', 'chat-help') . ' ' . esc_html__('You can also insert dynamic variables as needed.', 'chat-help') . '</div>',
+                                        // The token list renders as a searchable picker beside the field
+                                        // (see MessageTemplateField) rather than as a wall of text under it.
+                                        'variables' => 'global',
+                                        'variables_extra' => array(
+                                        	'{agentMessage}' => esc_html__('The agent message above', 'chat-help'),
+                                        ),
+
+                                        'default'   => __('{agentMessage}', 'chat-help'),
+                                        // Historically the Widget (per-layout) copy of this field also hid while
+                                        // WhatsApp Type = Group (matching its sibling `agent_input_placeholder`/
+                                        // `agent_input_required` fields below), while the Global copy never had
+                                        // that condition — preserved verbatim per context rather than unified,
+                                        // so behavior doesn't change for either existing page.
+                                        'dependency' => $isGlobal
+                                            ? array(
+                                                array('chat_layout', '==', 'agent_input', 'any'),
+                                            )
+                                            : array(
+                                                array('chat_layout', '==', 'agent_input', 'any'),
+                                                array('type_of_whatsapp', '!=', 'group', 'visible'),
+                                            ),
+                                    ),
+
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Leads', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id'         => 'chat_help_leads',
+                                        'type'       => 'switcher',
+                                        'title'      => esc_html__('Leads (Form Submissions)', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enable this option to store submitted form data as leads.', 'chat-help') .
+                                            '</div>',
+                                        'text_on'    => esc_html__('Enable', 'chat-help'),
+                                        'text_off'   => esc_html__('Disable', 'chat-help'),
+                                        'text_width' => 100,
+                                        'default'   => true,
+                                        'dependency' => array('chat_layout', 'any', 'form,agent_input,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id'         => 'chat_help_lead_email',
+                                        'type'       => 'switcher',
+                                        'title'      => esc_html__('Email New Leads', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Send an email with the form details each time a visitor submits the form. Works whether or not leads are stored. The email goes through WordPress (wp_mail), so an SMTP plugin will deliver it if you use one.', 'chat-help') .
+                                            '</div>',
+                                        'text_on'    => esc_html__('Enable', 'chat-help'),
+                                        'text_off'   => esc_html__('Disable', 'chat-help'),
+                                        'text_width' => 100,
+                                        'default'    => false,
+                                        'dependency' => array('chat_layout', 'any', 'form,agent_input,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id'          => 'chat_help_lead_email_to',
+                                        'type'        => 'text',
+                                        'title'       => esc_html__('Send Lead Emails To', 'chat-help'),
+                                        'title_help'  =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('One email address. Leave empty to use the site admin email (Settings → General).', 'chat-help') .
+                                            '</div>',
+                                        'placeholder' => get_option('admin_email'),
+                                        'default'     => '',
+                                        'dependency'  => array('chat_layout|chat_help_lead_email', 'any|==', 'form,agent_input,multi_agent_form|true', 'any'),
+                                    ),
+                                    array(
+                                        'id'          => 'chat_help_lead_email_subject',
+                                        'type'        => 'text',
+                                        'title'       => esc_html__('Email Subject', 'chat-help'),
+                                        'title_help'  =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Leave empty for "New WhatsApp lead from (site title)". Variables: {siteTitle}, {agentName}, {currentTitle}, {currentURL}.', 'chat-help') .
+                                            '</div>',
+                                        'default'     => '',
+                                        'dependency'  => array('chat_layout|chat_help_lead_email', 'any|==', 'form,agent_input,multi_agent_form|true', 'any'),
+                                    ),
+                                    array(
+                                        'id'          => 'chat_help_lead_email_intro',
+                                        'type'        => 'textarea',
+                                        'title'       => esc_html__('Email Intro', 'chat-help'),
+                                        'title_help'  =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Text above the form details. Leave empty for the default. Same variables as the subject.', 'chat-help') .
+                                            '</div>',
+                                        'default'     => '',
+                                        'dependency'  => array('chat_layout|chat_help_lead_email', 'any|==', 'form,agent_input,multi_agent_form|true', 'any'),
+                                    ),
+                                    array(
+                                        'id'          => 'chat_help_lead_email_agent',
+                                        'type'        => 'switcher',
+                                        'title'       => esc_html__('Also Email the Agent', 'chat-help'),
+                                        'title_help'  =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('In the Multi-Agent Form layout, also send each lead to the email set on the agent the visitor picked (Chat Agents → Agent Email for Leads).', 'chat-help') .
+                                            '</div>',
+                                        'text_on'     => esc_html__('Enable', 'chat-help'),
+                                        'text_off'    => esc_html__('Disable', 'chat-help'),
+                                        'text_width'  => 100,
+                                        'default'     => false,
+                                        // Free: Multi-Agent Form is a Pro layout, so the locked preview shows with any form layout.
+                                        'dependency'  => array('chat_layout|chat_help_lead_email', 'any|==', 'form,agent_input,multi_agent_form|true', 'any'),
+                                    ),
+
+
+                                    /************************************
+                                     * PREDEFINED FOR SINGLE AGENT, SIMPLE BUTTON, ADVANCE BUTTON
+                                     *************************************/
+                                    array(
+                                        'id'    => 'prefilled_message',
+                                        'type'  => 'textarea',
+                                        'title' => esc_html__('Pre-filled Message', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Write a friendly, pre-filled message that appears when users click the chat bubble.', 'chat-help') . ' ' . esc_html__('Example: "Hi! I have a question about your services."', 'chat-help') . ' ' . esc_html__('You can also insert dynamic variables as needed.', 'chat-help') . '</div>',
+                                        // The token list renders as a searchable picker beside the field
+                                        // (see MessageTemplateField) rather than as a wall of text under it.
+                                        'variables' => 'global',
+
+                                        'default'   => __('Hello! I have a question about {currentTitle}.', 'chat-help'),
+                                        'dependency' =>
+                                        array(
+                                            array('chat_layout',   'not-any', 'form,multi,agent_input,multi_agent_form', 'visible'),
+                                            array('type_of_whatsapp',   '!=', 'group', 'visible'),
+                                        ),
+                                    ),
+                                    /************************************
+                                     * TIMEZONE SETTINGS
+                                     *************************************/
+                                    array(
+                                        'id' => 'availablity_heading',
+                                        'type' => 'heading',
+                                        'content' => esc_html__('Availability', 'chat-help'),
+                                        'dependency' => array(
+                                            array('chat_layout', 'not-any', 'multi,multi_agent_form', 'any'),
+                                        ),
+                                    ),
+
+                                    // changeing timezone
+                                    array(
+                                        'id' => 'select-timezone',
+                                        'type' => 'select',
+                                        'title' => esc_html__('Timezone', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-desc">' . esc_html__('Select your local timezone. Availability schedules will be applied based on this timezone.', 'chat-help') . '</div>',
+                                        'chosen' => true,
+                                        'placeholder' => esc_html__('Select Timezone', 'chat-help'),
+                                        'dependency' => array(
+                                            array('chat_layout', 'not-any', 'multi,multi_agent_form', 'any'),
+                                        ),
+                                        'options' => $timezones,
+                                    ),
+
+                                    // Add availablity
+                                    array(
+                                        'id' => 'opt-availablity',
+                                        'type' => 'tabbed',
+                                        'title' => esc_html__('Availability', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-desc">' . esc_html__('Set your daily availability using 24-hour format (e.g., 09:00 to 18:00). To mark a full day as offline, set both From and To values to 00:00.', 'chat-help') . '</div>',
+                                        'dependency' => array(
+                                            array('chat_layout', 'not-any', 'multi,multi_agent_form', 'any'),
+                                        ),
+                                        // sunday
+                                        'tabs' => array(
+                                            array(
+                                                'title' => esc_html__('Sunday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-sunday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+                                            // monday
+                                            array(
+                                                'title' => esc_html__('Monday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-monday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+                                            // tuesday
+                                            array(
+                                                'title' => esc_html__('Tuesday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-tuesday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+                                            // wednesday
+                                            array(
+                                                'title' => esc_html__('Wednesday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-wednesday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+
+                                            // thursday
+                                            array(
+                                                'title' => esc_html__('Thursday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-thursday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+
+                                            // friday
+                                            array(
+                                                'title' => esc_html__('Friday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-friday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+
+                                            // thursday
+                                            array(
+                                                'title' => esc_html__('Saturday', 'chat-help'),
+                                                'fields' => array(
+                                                    array(
+                                                        'id' => 'availablity-saturday',
+                                                        'type' => 'datetime',
+                                                        'from_to' => true,
+                                                        'settings' => array(
+                                                            'noCalendar' => true,
+                                                            'enableTime' => true,
+                                                            'dateFormat' => 'H:i',
+                                                            'time_24hr' => true,
+                                                        ),
+                                                    ),
+                                                ),
+                                            ),
+
+                                        ),
+                                    ),
+                                )
+                            ),
+
+                            array(
+                                'title' => esc_html__('Header & Footer', 'chat-help'),
+                                'icon' => 'icofont-layout',
+                                // Chat Button has no header/footer chrome to configure (it's
+                                // just the floating button), so hide this tab for it too.
+                                'dependency' => array('chat_layout', 'not-any', 'off,button', 'any'),
+                                'fields' => array(
+                                    array(
+                                        'id'    => 'box_header_title',
+                                        'type'  => 'heading',
+                                        // Spatial, not contents-based: which fields appear here changes
+                                        // entirely with the layout (close icon + agent photo on the
+                                        // single-agent layouts, agent name + bubble title on the
+                                        // multi-agent ones), so only the region name holds true for
+                                        // all of them. "Bubble", not "Box" — the fields inside it
+                                        // already say Bubble Title / Bubble Subtitle.
+                                        'content' => esc_html__('Bubble Header', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,multi,multi_agent_form', 'any'),
+                                    ),
+                                    // Header close icon
+                                    array(
+                                        'id' => 'header_close_icon',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Show Close Icon', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Show a small close (×) button in the top-right corner of the header so visitors can close the chat box without clicking the floating bubble again.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'yes' => esc_html__('Show', 'chat-help'),
+                                            'no' => esc_html__('Hide', 'chat-help'),
+                                        ),
+                                        'default' => 'yes',
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+                                    // Agent photo type
+                                    array(
+                                        'id' => 'agent_photo_type',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Agent Photo Type', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Use the plugin’s built-in photo, upload your own image, or hide the photo.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'default'   =>  esc_html__('Default', 'chat-help'),
+                                            'custom' => esc_html__('Custom', 'chat-help'),
+                                            'none' => esc_html__('None', 'chat-help'),
+                                        ),
+                                        'default'   => 'default',
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+
+
+                                    // adding agent photo
+                                    array(
+                                        'id' => 'agent-photo',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Agent Photo', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Upload an agent photo to display inside the chat bubble.', 'chat-help') . '</div>',
+                                        'placeholder' => esc_html__('Upload or select an image from the media library.', 'chat-help'),
+
+                                        'library' => 'image',
+                                        'preview' => true,
+                                        'dependency' => array('chat_layout|agent_photo_type', 'any|==', 'form,agent,agent_input|custom', 'any'),
+                                    ),
+
+                                    // agent name
+                                    array(
+                                        'id' => 'agent-name',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Agent Name', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter the agent’s name to display inside the chat bubble.', 'chat-help') . '</div>',
+                                        'default' => esc_html__('John Doe', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+
+                                    // agent subtitle
+                                    array(
+                                        'id' => 'agent-subtitle',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Subtitle', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter a subtitle to display below the agent’s name in the chat bubble.', 'chat-help') . '</div>',
+                                        'default' => esc_html__('Typically replies within minutes', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_agent_subtitle',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Offline Subtitle', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter a subtitle to display when the agent is offline in the chat bubble.', 'chat-help') . '</div>',
+                                        'default' => esc_html__('Currently offline, will reply soon.', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+
+                                    // For Multi chat layout
+
+                                    // Bubble title
+                                    array(
+                                        'id' => 'bubble-title',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Bubble Title', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enter the main title text to display at the top of the chat bubble.', 'chat-help') . '</div>',
+                                        'default' => esc_html__('Need Help? Send a WhatsApp message now', 'chat-help'),
+
+                                        'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                    ),
+
+                                    // Bubble subtitle
+                                    array(
+                                        'id' => 'bubble-subtitle',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Bubble Subtitle', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter a subtitle to display below the main title inside the chat bubble.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('Click one of our representatives below', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                    ),
+                                    // Header content position
+                                    array(
+                                        'id' => 'header-content-position',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Bubble Header Content Position', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Choose the alignment for the header content.', 'chat-help') . '</div>',
+                                        'default' => 'left',
+                                        'options' => array(
+                                            'left' => esc_html__('Left', 'chat-help'),
+                                            'center' => esc_html__('Center', 'chat-help'),
+                                        ),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'box_footer_title',
+                                        'type'  => 'heading',
+                                        // Names what the region DOES, not just where it sits: the send
+                                        // button's icon and label live here, and they apply to
+                                        // every layout with a send button (Single Agent and
+                                        // Pre-Chat Message too), not only the form layouts.
+                                        'content' => esc_html__('Footer & Send Button', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+
+                                    // GDPR compliance checkbox
+                                    array(
+                                        'id' => 'gdpr-enable',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('GDPR Compliance', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Enable a GDPR compliance checkbox for user consent before sending a message.', 'chat-help') . '</div>',
+                                        'text_on' => esc_html__('Enable', 'chat-help'),
+                                        'text_off' => esc_html__('Disable', 'chat-help'),
+                                        'text_width' => 100,
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    // GDPR compliance text
+                                    array(
+                                        'id' => 'gdpr-compliance-content',
+                                        'type' => 'wp_editor',
+                                        'title' => esc_html__('GDPR Compliance Message', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Customize the GDPR compliance text shown with the consent checkbox.', 'chat-help') . '</div>',
+                                        'default' => esc_attr__('Please accept our <a href="#">privacy policy</a> before starting a conversation.', 'chat-help'),
+                                        'dependency' => array('chat_layout|gdpr-enable', '!=|==', 'button|true', 'any'),
+                                    ),
+
+                                    // REMOVED: `chat-button-loading-text` ("Loading Text").
+                                    //
+                                    // This was a free-only field with no Pro equivalent. It never
+                                    // worked in any released version — the script assigned to
+                                    // `submit_btn.innerHTML` on a jQuery object, which is an
+                                    // expando write, so the label never changed.
+                                    //
+                                    // It cannot be made to work now either: the submit handler
+                                    // claims the WhatsApp tab synchronously on click (required so
+                                    // the browser still counts it as user-initiated and does not
+                                    // block the popup — see wHelpOpenTarget in
+                                    // assets/js/chat-help-script.js), and that new tab takes focus
+                                    // immediately, so any label change lands in a tab the visitor is
+                                    // no longer looking at. With "Open in New Tab" off, the current
+                                    // tab navigates away the moment the response arrives, which
+                                    // hides it just the same.
+                                    //
+                                    // Do NOT re-add it when re-syncing this file from Pro.
+
+                                    // before chat icon
+                                    array(
+                                        'id' => 'before-chat-icon',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Icon for Send Message Button', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Select an icon to display before the send message button text.', 'chat-help') . '</div>',
+
+                                        'options' => array(
+                                            'icofont-brand-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-brand-whatsapp"></i>',
+                                            ),
+                                            'icofont-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-whatsapp"></i>',
+                                            ),
+                                            'icofont-live-support'    => array(
+                                                'option_name' => '<i class="icofont-live-support"></i>',
+                                            ),
+                                            'icofont-ui-messaging'    => array(
+                                                'option_name' => '<i class="icofont-ui-messaging"></i>',
+                                            ),
+                                            'icofont-telegram'    => array(
+                                                'option_name' => '<i class="icofont-telegram"></i>',
+                                            ),
+                                            'icofont-paper-plane'    => array(
+                                                'option_name' => '<i class="icofont-paper-plane"></i>',
+                                            ),
+                                            'no_icon'    => array(
+                                                'option_name' => esc_html__('No Icon', 'chat-help'),
+                                            ),
+                                            'native'    => array(
+                                                'option_name' => esc_html__('Native', 'chat-help'),
+                                            ),
+                                            'custom'    => array(
+                                                'option_name' => esc_html__('Custom', 'chat-help'),
+                                            ),
+                                        ),
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'before-chat-icon-native',
+                                        'type' => 'icon',
+                                        'title' => esc_html__('Send Message Native Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a native icon from the built-in icon library to display before the send message button text.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('chat_layout|before-chat-icon', 'any|', 'form,agent,agent_input|native', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'before-chat-icon-custom',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Send Message Custom Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Upload or select a custom icon from your media library to display before the send message button text.', 'chat-help') .
+                                            '</div>',
+
+                                        'dependency' => array('chat_layout|before-chat-icon', 'any|==', 'form,agent,agent_input|custom', 'any'),
+                                    ),
+
+                                    // agent message button text
+                                    array(
+                                        'id' => 'chat-button-text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Send Message Button Label', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text to display on the send message button.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('Send Message', 'chat-help'),
+
+                                        'dependency' => array('chat_layout', 'any', 'form,agent', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'footer_content',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Footer Content', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enable or disable the footer text below the chat box. You can also replace the default text with your own custom message.', 'chat-help') .
+                                            '</div>',
+                                        'text_on' => esc_html__('Enable', 'chat-help'),
+                                        'text_off' => esc_html__('Disable', 'chat-help'),
+                                        'text_width' => 100,
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'footer_content_text',
+                                        'type' => 'wp_editor',
+                                        'title' => esc_html__('Custom Footer Text', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text or HTML you’d like to show in the footer when the footer content option is enabled.', 'chat-help') .
+                                            '</div>',
+                                        'default' => __('Chat with us on WhatsApp', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|footer_content', '!=|==', 'button|true', 'any'),
+                                    ),
+                                )
+                            ),
+
+                            array(
+                                // `id` pins the section slug. Without it the slug is
+                                // sanitize_title() of the title, so renaming the tab would
+                                // silently move its URL (#/.../button) and break any link
+                                // or bookmark pointing at it.
+                                'id'    => 'button',
+                                'title' => esc_html__('Floating Button', 'chat-help'),
+                                'icon' => 'icofont-scroll-double-right',
+                                'dependency' => array('chat_layout', '!=', 'off', 'any'),
+                                'fields' => array(
+                                    array(
+                                        'id' => 'opt-button-style',
+                                        'type' => 'layout_preset',
+                                        'title' => esc_html__('Floating Button Style', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a style for the floating chat button from the available design options.', 'chat-help') .
+                                            '</div>',
+
+                                        'options' => array(
+                                            '1' => array(
+                                                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/button-1.svg',
+                                                'text'            => esc_html__('Icon Button', 'chat-help'),
+                                                'option_demo_url' => CHAT_HELP_DEMO_URL . 'icon-button/',
+                                            ),
+                                            '2' => array(
+                                                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/button-2.svg',
+                                                'text'            => esc_html__('Simple Button', 'chat-help'),
+                                                'option_demo_url' => CHAT_HELP_DEMO_URL . 'simple-button/',
+                                            ),
+                                            '10' => array(
+                                                'image'           => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/advance-filled.svg',
+                                                'text'            => esc_html__('Advance Button', 'chat-help'),
+                                                'option_demo_url' => CHAT_HELP_DEMO_URL . 'advance-button/',
+                                            ),
+                                        ),
+                                        'default' => '1',
+                                    ),
+
+                                    // Agent photo type
+                                    array(
+                                        'id' => 'agent_avatar_type',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Agent Avatar Type', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Use the plugin’s built-in photo, upload your own image, or hide the photo.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'default'   =>  esc_html__('Default', 'chat-help'),
+                                            'custom' => esc_html__('Custom', 'chat-help'),
+                                            'none' => esc_html__('None', 'chat-help'),
+                                        ),
+                                        'default'   => 'default',
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|==', 'form,agent,agent_input,button|10', 'any'),
+                                    ),
+
+                                    // adding agent photo
+                                    array(
+                                        'id' => 'agent_avatar',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Agent Avatar', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Upload an agent photo to display inside the chat button.', 'chat-help') . '</div>',
+                                        'placeholder' => esc_html__('Upload or select an image from the media library.', 'chat-help'),
+
+                                        'library' => 'image',
+                                        'preview' => true,
+                                        'dependency' => array('chat_layout|opt-button-style|agent_avatar_type', 'any|==|==', 'form,agent,agent_input,button|10|custom', 'any'),
+                                    ),
+                                    // Agent photo type
+                                    array(
+                                        'id' => 'chat_button_image_type',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Chat Button Image Type', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Use the built-in icon chosen below, upload your own image, or hide the image.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'default'   =>  esc_html__('Default', 'chat-help'),
+                                            'custom' => esc_html__('Custom', 'chat-help'),
+                                            'none' => esc_html__('None', 'chat-help'),
+                                        ),
+
+                                    // Which icon the built-in ("Default") button image shows. The
+                                    // built-in image was a fixed WhatsApp SVG, so "Default" meant
+                                    // one specific brand mark; the circle and simple buttons each
+                                    // had an icon picker but this one did not. Same option set as
+                                    // `circle-button-icon`, minus Native/Custom/No Icon — this
+                                    // button's own Image Type field already expresses those.
+                                    array(
+                                        'id' => 'chat_button_default_icon',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Chat Button Default Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the icon shown inside the chat button when the image type is Default.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'icofont-brand-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-brand-whatsapp"></i>',
+                                            ),
+                                            'icofont-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-whatsapp"></i>',
+                                            ),
+                                            'icofont-live-support'    => array(
+                                                'option_name' => '<i class="icofont-live-support"></i>',
+                                            ),
+                                            'icofont-ui-messaging'    => array(
+                                                'option_name' => '<i class="icofont-ui-messaging"></i>',
+                                            ),
+                                            'icofont-telegram'    => array(
+                                                'option_name' => '<i class="icofont-telegram"></i>',
+                                            ),
+                                            'icofont-paper-plane'    => array(
+                                                'option_name' => '<i class="icofont-paper-plane"></i>',
+                                            ),
+                                        ),
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('chat_layout|opt-button-style|chat_button_image_type', 'any|==|==', 'multi,multi_agent_form|10|default', 'any'),
+                                    ),
+                                        'default'   => 'default',
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|==', 'multi,multi_agent_form|10', 'any'),
+                                    ),
+
+                                    // adding agent photo
+                                    array(
+                                        'id' => 'chat_button_image',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Chat Button Image', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Upload the image to display inside the chat button.', 'chat-help') . '</div>',
+                                        'placeholder' => esc_html__('Upload or select an image from the media library.', 'chat-help'),
+                                        'library' => 'image',
+                                        'preview' => true,
+                                        'dependency' => array('chat_layout|opt-button-style|chat_button_image_type', 'any|==|==', 'multi,multi_agent_form|10|custom', 'any'),
+                                    ),
+
+                                    // Button text
+                                    array(
+                                        'id' => 'button_top_label',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Button Top Label', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text to display inside the floating chat button top label.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('John Doe / Technical support', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|==', 'form,agent,agent_input,button|10', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'bubble-text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Button Main Label', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text to display inside the floating chat button main label.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('How may I help you?', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|!=', 'form,agent,agent_input,button|1', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'chat_button_top_label',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Button Top Label', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text to display inside the floating chat button top label.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('Support Team', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|==', 'multi,multi_agent_form|10', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'chat_button_text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Button Main Label', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text to display inside the floating chat button main label.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('Start a conversation', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|!=', 'multi,multi_agent_form|1', 'any'),
+                                    ),
+                                    // Online Text
+                                    array(
+                                        'id' => 'online_text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Online Text', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the text to display when the agent is online and available for chat.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('I Am Online', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|opt-button-style', 'not-any|==', 'multi,multi_agent_form|10', 'any'),
+                                    ),
+                                    // Ofline Text
+                                    array(
+                                        'id' => 'offline_text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Offline Text', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the text to display when the agent is offline or unavailable for chat.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('I Am Offline', 'chat-help'),
+
+                                        'dependency' => array('chat_layout|opt-button-style', 'not-any|==', 'multi,multi_agent_form|10', 'any'),
+                                    ),
+
+                                    // Circle button icon
+                                    array(
+                                        'id' => 'circle-button-icon-1',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Icon for Circle Button', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select an icon to display inside the circular chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'options' => array(
+                                            'icofont-brand-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-brand-whatsapp"></i>',
+                                            ),
+                                            'icofont-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-whatsapp"></i>',
+                                            ),
+                                            'icofont-live-support'    => array(
+                                                'option_name' => '<i class="icofont-live-support"></i>',
+                                            ),
+                                            'icofont-ui-messaging'    => array(
+                                                'option_name' => '<i class="icofont-ui-messaging"></i>',
+                                            ),
+                                            'icofont-telegram'    => array(
+                                                'option_name' => '<i class="icofont-telegram"></i>',
+                                            ),
+                                            'icofont-paper-plane'    => array(
+                                                'option_name' => '<i class="icofont-paper-plane"></i>',
+                                            ),
+                                            'native'    => array(
+                                                'option_name' => esc_html__('Native', 'chat-help'),
+                                            ),
+                                            'custom'    => array(
+                                                'option_name' => esc_html__('Custom', 'chat-help'),
+                                            ),
+                                        ),
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('opt-button-style', '==', '1', 'any'),
+                                    ),
+
+                                    // Circle button icon
+                                    array(
+                                        'id' => 'circle-button-icon-native',
+                                        'type' => 'icon',
+                                        'title' => esc_html__('Circle Button Native Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a native icon from the built-in icon library to display inside the circular chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('opt-button-style|circle-button-icon-1', '==|==', '1|native', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'circle-button-icon-custom',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Circle Button Custom Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Upload or select a custom icon from your media library to display inside the circular chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'dependency' => array('opt-button-style|circle-button-icon-1', '==|==', '1|custom', 'any'),
+                                    ),
+
+                                    // Circle button icon close
+                                    array(
+                                        'id' => 'circle-button-close-1',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Icon for Circle Button Close', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the icon to display when the circular chat button is in the close state.', 'chat-help') .
+                                            '</div>',
+
+                                        'options' => array(
+                                            'icofont-close'    => array(
+                                                'option_name' => '<i class="icofont-close"></i>',
+                                            ),
+                                            'icofont-close-line'    => array(
+                                                'option_name' => '<i class="icofont-close-line"></i>',
+                                            ),
+                                            'icofont-close-circled'    => array(
+                                                'option_name' => '<i class="icofont-close-circled"></i>',
+                                            ),
+                                            'icofont-ui-close'    => array(
+                                                'option_name' => '<i class="icofont-ui-close"></i>',
+                                            ),
+                                            'icofont-close-squared-alt'    => array(
+                                                'option_name' => '<i class="icofont-close-squared-alt"></i>',
+                                            ),
+                                            'native'    => array(
+                                                'option_name' => esc_html__('Native', 'chat-help'),
+                                            ),
+                                            'custom'    => array(
+                                                'option_name' => esc_html__('Custom', 'chat-help'),
+                                            ),
+                                        ),
+                                        'default' => 'icofont-close',
+                                        'dependency' => array('opt-button-style', '==', '1', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'circle-button-close-native',
+                                        'type' => 'icon',
+                                        'title' => esc_html__('Circle Button Native Close Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a native icon from the built-in library to display when the circular chat button is in the close state.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => 'icofont-close',
+                                        'dependency' => array('opt-button-style|circle-button-close-1', '==|==', '1|native', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'circle-button-close-custom',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Circle Button Custom Close Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Upload or select a custom icon from your media library to display when the circular chat button is in the close state.', 'chat-help') .
+                                            '</div>',
+
+                                        'dependency' => array('opt-button-style|circle-button-close-1', '==|==', '1|custom', 'any'),
+                                    ),
+
+                                    // Circle button icon
+                                    array(
+                                        'id' => 'circle-button-icon',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Icon for Button', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select an icon to display inside the floating chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'options' => array(
+                                            'icofont-brand-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-brand-whatsapp"></i>',
+                                            ),
+                                            'icofont-whatsapp'    => array(
+                                                'option_name' => '<i class="icofont-whatsapp"></i>',
+                                            ),
+                                            'icofont-live-support'    => array(
+                                                'option_name' => '<i class="icofont-live-support"></i>',
+                                            ),
+                                            'icofont-ui-messaging'    => array(
+                                                'option_name' => '<i class="icofont-ui-messaging"></i>',
+                                            ),
+                                            'icofont-telegram'    => array(
+                                                'option_name' => '<i class="icofont-telegram"></i>',
+                                            ),
+                                            'icofont-paper-plane'    => array(
+                                                'option_name' => '<i class="icofont-paper-plane"></i>',
+                                            ),
+                                            'native'    => array(
+                                                'option_name' => esc_html__('Native', 'chat-help'),
+                                            ),
+                                            'custom'    => array(
+                                                'option_name' => esc_html__('Custom', 'chat-help'),
+                                            ),
+                                            'no_icon'    => array(
+                                                'option_name' => esc_html__('No Icon', 'chat-help'),
+                                            ),
+                                        ),
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('opt-button-style', '==', '2', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'button-icon-native',
+                                        'type' => 'icon',
+                                        'title' => esc_html__('Button Native Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a native icon from the built-in icon library to display inside the floating chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => 'icofont-brand-whatsapp',
+                                        'dependency' => array('opt-button-style|circle-button-icon', '==|==', '2|native', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'button-icon-custom',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Button Custom Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Upload or select a custom icon from your media library to display inside the floating chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'dependency' => array('opt-button-style|circle-button-icon', '==|==', '2|custom', 'any'),
+                                    ),
+
+                                    // Circle button icon close
+                                    array(
+                                        'id' => 'circle-button-close',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Icon for Button Close', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the icon to display when the floating chat button is in the close state.', 'chat-help') .
+                                            '</div>',
+
+                                        'options' => array(
+                                            'icofont-close'    => array(
+                                                'option_name' => '<i class="icofont-close"></i>',
+                                            ),
+                                            'icofont-close-line'    => array(
+                                                'option_name' => '<i class="icofont-close-line"></i>',
+                                            ),
+                                            'icofont-close-circled'    => array(
+                                                'option_name' => '<i class="icofont-close-circled"></i>',
+                                            ),
+                                            'icofont-ui-close'    => array(
+                                                'option_name' => '<i class="icofont-ui-close"></i>',
+                                            ),
+                                            'icofont-close-squared-alt'    => array(
+                                                'option_name' => '<i class="icofont-close-squared-alt"></i>',
+                                            ),
+                                            'native'    => array(
+                                                'option_name' => esc_html__('Native', 'chat-help'),
+                                            ),
+                                            'custom'    => array(
+                                                'option_name' => esc_html__('Custom', 'chat-help'),
+                                            ),
+                                        ),
+                                        'default' => 'icofont-close',
+                                        'dependency' => array('circle-button-icon|opt-button-style', '!=|==', 'no_icon|2', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'button-close-native',
+                                        'type' => 'icon',
+                                        'title' => esc_html__('Button Native Close Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a native icon from the built-in library to display when the floating chat button is in the close state.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => 'icofont-close',
+                                        'dependency' => array('circle-button-icon|opt-button-style|circle-button-close', '!=|==|==', 'no_icon|2|native', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'button-close-custom',
+                                        'type' => 'media',
+                                        'title' => esc_html__('Button Custom Close Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Upload or select a custom icon from your media library to display when the floating chat button is in the close state.', 'chat-help') .
+                                            '</div>',
+
+                                        'dependency' => array('circle-button-icon|opt-button-style|circle-button-close', '!=|==|==', 'no_icon|2|custom', 'any'),
+                                    ),
+                                    // changeing circle animations
+                                    array(
+                                        'id' => 'circle-animation',
+                                        'type' => 'select',
+                                        'title' => esc_html__('Transition Effect for Circle Icon', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the animation effect used when toggling the circular chat button between open and close states.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            '1' => esc_html__('Slide Down', 'chat-help'),
+                                            '3' => esc_html__('Fade', 'chat-help'),
+                                            '2' => esc_html__('Rotate', 'chat-help'),
+                                            '4' => esc_html__('Slide Up', 'chat-help'),
+                                        ),
+
+                                        'default' => '1',
+                                        'dependency' => array('chat_layout|opt-button-style', 'any|!=', 'form,agent,agent_input,multi,multi_agent_form|10', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'button_size',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Button Size', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Select the size of the button.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            '0.7' => array(
+                                                'option_name'   => esc_html__('XS', 'chat-help'),
+                                            ),
+                                            '0.8' => array(
+                                                'option_name'   => esc_html__('S', 'chat-help'),
+                                            ),
+                                            '1' => array(
+                                                'option_name'   => esc_html__('M', 'chat-help'),
+                                            ),
+                                            '1.2' => array(
+                                                'option_name'   => esc_html__('L', 'chat-help'),
+                                            ),
+                                            '1.4' => array(
+                                                'option_name'   => esc_html__('XL', 'chat-help'),
+                                            ),
+                                            '1.6' => array(
+                                                'option_name'   => esc_html__('XXL', 'chat-help'),
+                                            ),
+                                            'custom' => array(
+                                                'option_name'   => esc_html__('Custom', 'chat-help'),
+                                            ),
+                                        ),
+                                        'default' => '1',
+                                    ),
+                                    array(
+                                        'id'          => 'button_size_custom',
+                                        'type'        => 'slider',
+                                        'title'       => esc_html__('Custom Switch Size', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-desc">' . esc_html__('Scale in percentage relative to normal size.', 'chat-help') . '</div>',
+                                        'default' => '100',
+                                        'min'     => 40,
+                                        'max'     => 300,
+                                        'dependency'    => array('button_size', '==', 'custom')
+                                    ),
+                                    array(
+                                        'id'        => 'bubble_icon_color',
+                                        // Deliberately no default. Buttons.php's fallback for this one
+                                        // colour is conditional: white while the icon sits directly on
+                                        // the coloured pill, but the button's own background colour once
+                                        // Simple Button draws the icon on its white circle
+                                        // (`bubble_icon_bg`, on by default). A fixed '#ffffff' default
+                                        // satisfied `!empty()` there and painted a white icon on that
+                                        // white circle — the Simple Button preview looked iconless.
+                                        // Left unset, the conditional fallback runs, and ColorField
+                                        // already renders an unset swatch as "inherited" rather than
+                                        // asserting black.
+                                        'type'      => 'color_group',
+                                        'title' => esc_html__('Icon Color', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('You can define normal and hover colors for the button icon.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'normal_color'   => esc_html__('Normal Color', 'chat-help'),
+                                            'hover_color' => esc_html__('Hover Color', 'chat-help'),
+                                        ),
+                                        'dependency' => array('circle-button-icon|opt-button-style', '!=|!=', 'no_icon|10', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'bubble_icon_bg',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Icon Background', 'chat-help'),
+                                        'text_on' => esc_html__('Enable', 'chat-help'),
+                                        'text_off' => esc_html__('Disable', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Draw the icon on its own background circle.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => true,
+                                        'text_width' => 90,
+                                        'dependency' => array('circle-button-icon|opt-button-style', '!=|==', 'no_icon|2', 'any'),
+                                    ),
+
+
+                                    array(
+                                        'id'        => 'bubble_icon_bg_color',
+                                        // Matches the frontend's own fallback (Buttons.php), so the admin
+                                        // shows the colour that actually renders instead of an empty
+                                        // field whose swatch defaulted to black.
+                                        'default' => array(
+                                        	'normal_color' => '#ffffff',
+                                        	'hover_color'  => '#ffffff',
+                                        ),
+                                        'type'      => 'color_group',
+                                        'title' => esc_html__('Icon Background Color', 'chat-help'),
+                                        'title_help' => '
+                                            <div class="chat-help-info-label">' .
+                                            esc_html__('You can define normal and hover background colors for the button icon.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'normal_color'   => esc_html__('Normal Color', 'chat-help'),
+                                            'hover_color' => esc_html__('Hover Color', 'chat-help'),
+                                        ),
+                                        'default'   => array(
+                                            'normal_color' => '#ffffff',
+                                            'hover_color' => '#ffffff',
+                                        ),
+                                        'dependency' => array('circle-button-icon|opt-button-style|bubble_icon_bg', '!=|==|==', 'no_icon|2|true', 'any'),
+                                    ),
+
+
+
+                                    array(
+                                        'id'        => 'bubble_button_bg',
+                                        'type'      => 'color_group',
+                                        'title' => esc_html__('Button Background', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Set your button background color.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'normal_color'   => esc_html__('Normal Color', 'chat-help'),
+                                            'hover_color' => esc_html__('Hover Color', 'chat-help'),
+                                        ),
+                                    ),
+                                    array(
+                                        'id'        => 'bubble_button_text',
+                                        // Matches the frontend's own fallback (Buttons.php), so the admin
+                                        // shows the colour that actually renders instead of an empty
+                                        // field whose swatch defaulted to black.
+                                        'default' => array(
+                                        	'normal_color' => '#ffffff',
+                                        	'hover_color'  => '#ffffff',
+                                        ),
+                                        'type'      => 'color_group',
+                                        'title' => esc_html__('Button Label Color', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Set your button label color.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'normal_color'   => esc_html__('Normal Color', 'chat-help'),
+                                            'hover_color' => esc_html__('Hover Color', 'chat-help'),
+                                        ),
+                                        'dependency' => array('opt-button-style', '!=', '1', 'any'),
+                                    ),
+
+                                    array(
+                                        'id' => 'bubble_button_border',
+                                        'type' => 'border',
+                                        'title' => esc_html__('Button Border', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Set border for the floating chat button.', 'chat-help') .
+                                            '</div>',
+                                        'all'      => true,
+                                        'hover_color'      => true,
+                                        'border_radius'      => true,
+                                        'default'  => array(
+                                            'all'   => '0',
+                                            'style' => 'solid',
+                                            'color' => '',
+                                            'hover_color' => '',
+                                            'border_radius' => '50',
+                                        ),
+                                    ),
+                                    array(
+                                        'id' => 'notification_icon',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Display Notification Icon', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Toggle to show or hide the notification icon in the interface.', 'chat-help') . '</div>',
+                                        'text_on' => esc_html__('Show', 'chat-help'),
+                                        'text_off'  => esc_html__('Hide', 'chat-help'),
+                                        'text_width' => 90,
+                                    ),
+                                    array(
+                                        'id' => 'notification_number',
+                                        'type' => 'select',
+                                        'title' => esc_html__('Notification Number', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Select a number to display as a notification badge on the icon. Choose "None" to hide the number.', 'chat-help') . '</div>',
+                                        'options'    => array(
+                                            ''     => esc_html('None', 'chat-help'),
+                                            '1'     => '1',
+                                            '2'     => '2',
+                                            '3'     => '3',
+                                            '4'     => '4',
+                                            '5'     => '5',
+                                            '6'     => '6',
+                                            '7'     => '7',
+                                            '8'     => '8',
+                                            '9'     => '9',
+                                        ),
+                                        'default'   => '',
+                                        'dependency' => array('notification_icon', '==', 'true', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'bubble_icon_border',
+                                        'type' => 'border',
+                                        'title' => esc_html__('Icon Border', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Set border for the floating chat button.', 'chat-help') .
+                                            '</div>',
+                                        'all'      => true,
+                                        'hover_color'      => true,
+                                        'border_radius'      => true,
+                                        'default'  => array(
+                                            'all'   => '0',
+                                            'style' => 'solid',
+                                            'color' => '#ffffff',
+                                            'hover_color' => '#ffffff',
+                                            'border_radius' => '50',
+                                        ),
+                                        'dependency' => array('opt-button-style', '!=', '1', 'any'),
+                                    ),
+                                    // Button padding
+                                    array(
+                                        'id' => 'bubble-button-padding',
+                                        'type' => 'spacing',
+                                        'title' => esc_html__('Button Padding', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' .
+                                            esc_html__('Adjust the inner spacing (padding) of the floating chat button.', 'chat-help') .
+                                            '</div>',
+                                        'default' => array(
+                                            'top' => '5',
+                                            'right' => '15',
+                                            'bottom' => '5',
+                                            'left' => '6',
+                                            'unit' => 'px',
+                                        ),
+                                        'dependency' => array('opt-button-style', '!=', '1', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'bubble_button_tooltip',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Button Tooltip', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enable and customize the tooltip text that appears when hovering over the floating chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'options' => array(
+                                            'on_hover' => esc_html__('On Hover', 'chat-help'),
+                                            'show' => esc_html__('Show', 'chat-help'),
+                                            'hide' => esc_html__('Hide', 'chat-help'),
+                                        ),
+                                        'default' => 'on_hover',
+                                    ),
+                                    array(
+                                        'id' => 'bubble_button_tooltip_text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Button Tooltip Text', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enter the text that will appear inside the tooltip when hovering over the floating chat button.', 'chat-help') .
+                                            '</div>',
+                                        'default' => esc_html__('Need Help? Chat with us', 'chat-help'),
+
+                                        'dependency' => array('bubble_button_tooltip', '!=', 'hide', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'bubble_button_tooltip_background',
+                                        'type' => 'color',
+                                        'title' => esc_html__('Button Tooltip Background', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose the background color for the tooltip that appears when hovering over the floating chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'default' => '#f5f7f9',
+                                        'dependency' => array('bubble_button_tooltip', '!=', 'hide', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'bubble_button_tooltip_width',
+                                        'type' => 'slider',
+                                        'title' => esc_html__('Button Tooltip Width', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the maximum width of the tooltip that appears when hovering over the floating chat button.', 'chat-help') .
+                                            '</div>',
+
+                                        'min' => 20,
+                                        'max' => 500,
+                                        'step' => 5,
+                                        'unit' => 'px',
+                                        'default' => 180,
+                                        'dependency' => array('bubble_button_tooltip', '!=', 'hide', 'any'),
+                                    ),
+                                    array(
+                                        'id'    => 'heading',
+                                        'type'  => 'heading',
+                                        'content' => esc_html__('Positioning', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id'      => 'bubble-position',
+                                        'type'    => 'button_set',
+                                        'title' => esc_html__('Bubble Position', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the screen position where the floating chat button will appear.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'right_bottom' => esc_html__('Bottom Right', 'chat-help'),
+                                            'left_bottom'  => esc_html__('Bottom Left', 'chat-help'),
+                                            'right_middle' => esc_html__('Middle Right', 'chat-help'),
+                                            'left_middle'  => esc_html__('Middle Left', 'chat-help'),
+                                        ),
+
+                                        'default' => 'right_bottom',
+                                    ),
+
+                                    array(
+                                        'id'    => 'right_bottom',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Bottom Right', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the bottom and right edges of the screen. Adjust to reposition the button as needed.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'left'  => false,
+                                        'default'  => array(
+                                            'right'    => '30',
+                                            'bottom'  => '30',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position', '==', 'right_bottom', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'left_bottom',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Bottom Left', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the bottom and left edges of the screen. Adjust to reposition the button as needed.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'right'  => false,
+                                        'default'  => array(
+                                            'left'    => '30',
+                                            'bottom'  => '30',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position', '==', 'left_bottom', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'right_middle',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Middle Right', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the right edge of the screen when positioned in the middle. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'left'  => false,
+                                        'bottom'  => false,
+                                        'default'  => array(
+                                            'right'    => '20',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position', '==', 'right_middle', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'left_middle',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Middle Left', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the left edge of the screen when positioned in the middle. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'right' => false,
+                                        'bottom' => false,
+                                        'default'  => array(
+                                            'left' => '20',
+                                            'unit' => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position', '==', 'left_middle', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'enable-positioning-tablet',
+                                        'type'  => 'switcher',
+                                        'title' => esc_html__('Different Positioning for Tablet Devices', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enable this option to set a custom bubble position specifically for tablet devices. Useful for optimizing layout and user experience on medium screens.', 'chat-help') .
+                                            '</div>',
+
+                                        'text_on' => esc_html__('Yes', 'chat-help'),
+                                        'text_off'  => esc_html__('No', 'chat-help'),
+                                        'dependency' => array('bubble-visibility', '==', 'everywhere', 'any'),
+                                    ),
+
+                                    // Bubble position
+                                    array(
+                                        'id'      => 'bubble-position-tablet',
+                                        'type'    => 'button_set',
+                                        'title' => esc_html__('Bubble Position', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the screen position where the floating chat button will appear.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'right_bottom' => esc_html__('Bottom Right', 'chat-help'),
+                                            'left_bottom'  => esc_html__('Bottom Left', 'chat-help'),
+                                            'right_middle' => esc_html__('Middle Right', 'chat-help'),
+                                            'left_middle'  => esc_html__('Middle Left', 'chat-help'),
+                                        ),
+                                        'default' => 'right_bottom',
+                                        'dependency' => array('enable-positioning-tablet|bubble-visibility', '==|==', 'true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'right_bottom_tablet',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Bottom Right', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the bottom and right edges of the screen. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'left'  => false,
+                                        'default'  => array(
+                                            'right'    => '30',
+                                            'bottom'  => '30',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-tablet|enable-positioning-tablet|bubble-visibility', '==|==|==', 'right_bottom|true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'left_bottom_tablet',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Bottom Left', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the bottom and left edges of the screen. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'right'  => false,
+                                        'default'  => array(
+                                            'left'    => '30',
+                                            'bottom'  => '30',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-tablet|enable-positioning-tablet|bubble-visibility', '==|==|==', 'left_bottom|true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'right_middle_tablet',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Middle Right', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the right edge of the screen when positioned in the middle. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'left'  => false,
+                                        'bottom'  => false,
+                                        'default'  => array(
+                                            'right'    => '20',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-tablet|enable-positioning-tablet|bubble-visibility', '==|==|==', 'right_middle|true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'left_middle_tablet',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Middle Left', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the left edge of the screen when positioned in the middle. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'right' => false,
+                                        'bottom' => false,
+                                        'default'  => array(
+                                            'left' => '20',
+                                            'unit' => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-tablet|enable-positioning-tablet|bubble-visibility', '==|==|==', 'left_middle|true|everywhere', 'any'),
+                                    ),
+
+
+                                    array(
+                                        'id'    => 'enable-positioning-mobile',
+                                        'type'  => 'switcher',
+                                        'title' => esc_html__('Different Positioning for Mobile Devices', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enable this option to set a custom chat bubble position specifically for mobile devices. Useful for optimizing layout and usability on smaller screens.', 'chat-help') .
+                                            '</div>',
+                                        'text_on' => esc_html__('Yes', 'chat-help'),
+                                        'text_off'  => esc_html__('No', 'chat-help'),
+                                        'dependency'    => array('bubble-visibility', '==', 'everywhere', 'any')
+                                    ),
+
+                                    // Bubble position
+                                    array(
+                                        'id'      => 'bubble-position-mobile',
+                                        'type'    => 'button_set',
+                                        'title' => esc_html__('Bubble Position', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the screen position where the floating chat button will appear.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'right_bottom' => esc_html__('Bottom Right', 'chat-help'),
+                                            'left_bottom'  => esc_html__('Bottom Left', 'chat-help'),
+                                            'right_middle' => esc_html__('Middle Right', 'chat-help'),
+                                            'left_middle'  => esc_html__('Middle Left', 'chat-help'),
+                                        ),
+
+                                        'default' => 'right_bottom',
+                                        'dependency' => array('enable-positioning-mobile|bubble-visibility', '==|==', 'true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'right_bottom_mobile',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Bottom Right', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the bottom and right edges of the screen. Adjust to reposition the bubble as needed.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'left'  => false,
+                                        'default'  => array(
+                                            'right'    => '30',
+                                            'bottom'  => '30',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-mobile|enable-positioning-mobile|bubble-visibility', '==|==|==', 'right_bottom|true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'left_bottom_mobile',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Bottom Left', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the bottom and left edges of the screen. Adjust to reposition the bubble as needed.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'right'  => false,
+                                        'default'  => array(
+                                            'left'    => '30',
+                                            'bottom'  => '30',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-mobile|enable-positioning-mobile|bubble-visibility', '==|==|==', 'left_bottom|true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'right_middle_mobile',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Middle Right', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the right edge of the screen when positioned in the middle. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+
+                                        'top'   => false,
+                                        'left'  => false,
+                                        'bottom'  => false,
+                                        'default'  => array(
+                                            'right'    => '20',
+                                            'unit'   => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-mobile|enable-positioning-mobile|bubble-visibility', '==|==|==', 'right_middle|true|everywhere', 'any'),
+                                    ),
+
+                                    array(
+                                        'id'    => 'left_middle_mobile',
+                                        'type'  => 'spacing',
+                                        'title' => esc_html__('Margin from Middle Left', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the margin (spacing) of the floating chat button from the left edge of the screen when positioned in the middle. Adjust to fine-tune its placement.', 'chat-help') .
+                                            '</div>',
+                                        'top'   => false,
+                                        'right' => false,
+                                        'bottom' => false,
+                                        'default'  => array(
+                                            'left' => '20',
+                                            'unit' => 'px',
+                                        ),
+                                        'dependency' => array('bubble-position-mobile|enable-positioning-mobile|bubble-visibility', '==|==|==', 'left_middle|true|everywhere', 'any'),
+                                    ),
+                                )
+                            ),
+
+                            array(
+                                // `id` pins the section slug. Without it the slug is
+                                // sanitize_title() of the title, so renaming the tab would
+                                // silently move its URL (#/.../style) and break any link
+                                // or bookmark pointing at it.
+                                'id'    => 'style',
+                                'title' => esc_html__('Appearance', 'chat-help'),
+                                'icon' => 'icofont-paint',
+                                'dependency' => array('chat_layout', '!=', 'off', 'any'),
+                                'fields' => array(
+                                    // Autometically show popup
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Popup Behaviour', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id'        => 'autoshow-popup',
+                                        'type'      => 'switcher',
+                                        'title' => esc_html__('Auto Open Popup', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Enable this option to automatically open the chat popup when the page loads. Useful for drawing visitor attention without requiring a click.', 'chat-help') .
+                                            '</div>',
+                                        'text_on' => esc_html__('Yes', 'chat-help'),
+                                        'text_off'  => esc_html__('No', 'chat-help'),
+                                        'default'   => false,
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+
+                                    // Auto open popup timeout
+                                    array(
+                                        'id' => 'auto_open_popup_timeout',
+                                        'type' => 'slider',
+                                        'title' => esc_html__('Auto Open Popup Timeout', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Set the delay (in seconds) before the chat popup automatically opens after the page loads.', 'chat-help') .
+                                            '</div>',
+
+                                        'min' => 0,
+                                        'max' => 30000,
+                                        'step' => 100,
+                                        'default' => 0,
+                                        'dependency' => array('autoshow-popup|chat_layout', '==|any', 'true|form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                        'unit'       => __('ms', 'chat-help'),
+                                    ),
+
+                                    // changeing bubble animations
+                                    array(
+                                        'id'    => 'select-animation',
+                                        'type'  => 'select',
+                                        'title' => esc_html__('Select Animation for Bubble', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose an animation style for how the chat bubble appears on the screen. You can pick a specific effect or select "Random" to apply a different animation each time.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            '1'      => esc_html__('Fade Right', 'chat-help'),
+                                            '2'      => esc_html__('Fade Down', 'chat-help'),
+                                            '3'      => esc_html__('Ease Down', 'chat-help'),
+                                            '4'      => esc_html__('Fade In Scale', 'chat-help'),
+                                            '5'      => esc_html__('Rotation', 'chat-help'),
+                                            '6'      => esc_html__('Slide Fall', 'chat-help'),
+                                            '7'      => esc_html__('Slide Down', 'chat-help'),
+                                            '8'      => esc_html__('Rotate Left', 'chat-help'),
+                                            '9'      => esc_html__('Flip Horizontal', 'chat-help'),
+                                            '10'     => esc_html__('Flip Vertical', 'chat-help'),
+                                            '11'     => esc_html__('Flip Up', 'chat-help'),
+                                            '12'     => esc_html__('Super Scaled', 'chat-help'),
+                                            '13'     => esc_html__('Slide Up', 'chat-help'),
+                                            'random' => esc_html__('Random', 'chat-help'),
+                                        ),
+                                        'default'     => 'random',
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Appearance', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id'      => 'theme_style',
+                                        'type'    => 'layout_preset',
+                                        'title' => esc_html__('Theme Style', 'chat-help'),
+                                        'class'    => 'theme_style',
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the visual style for your chat bubble. This setting changes the overall look and feel of the chat interface.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'flat_theme' => array(
+                                                'image' => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/flat_theme.jpg',
+                                                'text' => esc_html__('Flat Theme', 'chat-help'),
+                                            ),
+                                            'whatsapp_theme' => array(
+                                                'image' => CHAT_HELP_DIR_URL . 'src/Admin/assets/images/whatsapp_theme.jpg',
+                                                'text' => esc_html__('WhatsApp Theme', 'chat-help'),
+                                            ),
+                                        ),
+
+                                        'default' => 'flat_theme',
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id'      => 'bubble-style',
+                                        'type'    => 'button_set',
+                                        'title' => esc_html__('Select Bubble Layout Mode', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose a color mode for the chat bubble. This controls the overall appearance and theme style of the bubble.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'default' => esc_html__('Light Mode', 'chat-help'),
+                                            'dark'    => esc_html__('Dark Mode', 'chat-help'),
+                                            'night'   => esc_html__('Night Mode', 'chat-help'),
+                                        ),
+
+                                        'default' => 'default',
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id'      => 'alternative_wHelpBubble',
+                                        'type'    => 'text',
+                                        'title' => esc_html__('Custom Bubble Trigger', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Add custom CSS selectors (e.g., .classname, #idname) that can also act as triggers to open the chat bubble. Useful when you want other elements on your site to open the chat besides the default button.', 'chat-help') .
+                                            '</div>',
+                                        'placeholder' => esc_html__('.classname, #idname', 'chat-help'),
+                                        'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
+
+                                    ),
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Colors', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id'        => 'color_settings',
+                                        'type'      => 'color_group',
+                                        'title' => esc_html__('Color Settings', 'chat-help'),
+                                        'title_help' =>
+                                        ' 
+                                            <div class="chat-help-info-label">' .
+                                            esc_html__('Set your brand colors for the chat bubble. Adjust the Primary and Secondary colors to match your site style.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'primary'   => esc_html__('Primary', 'chat-help'),
+                                            'secondary' => esc_html__('Secondary', 'chat-help'),
+                                        ),
+
+                                        'default'   => array(
+                                            'primary' => '#0b5a51',
+                                            'secondary' => '#084840',
+                                        ),
+                                    ),
+                                    array(
+                                        'id'        => 'send_button_color',
+                                        'type'      => 'color_group',
+                                        'title' => esc_html__('Send Button', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Choose the colors for the send button.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'color'   => esc_html__('Color', 'chat-help'),
+                                            'hover_color' => esc_html__('Hover Color', 'chat-help'),
+                                            'background'   => esc_html__('Background', 'chat-help'),
+                                            'hover_background' => esc_html__('Hover Background', 'chat-help'),
+                                        ),
+                                    ),
+
+                                    array(
+                                        'id'       => 'chat_help_typography',
+                                        'type'     => 'typography',
+                                        'title' => esc_html__('Typography', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select the font family and weight for your chat bubble text. Adjust these options to keep the widget consistent with your site’s typography.', 'chat-help') .
+                                            '</div>',
+                                        'font_size' => false,
+                                        'line_height' => false,
+                                        'font_style' => false,
+                                        'letter_spacing' => false,
+                                        'text_align' => false,
+                                        'text_transform' => false,
+                                        'text_color' => false,
+                                        'color' => false,
+                                        'subset' => false,
+                                        'output'  => '.wHelp,.wHelp-multi,.wHelp-multi input, .advance_button, .wHelp__popup__content input, .wHelp__popup__content textarea, .wHelp button',
+                                    ),
+                                )
+                            ),
+
+                            array(
+                                // `id` pins the section slug. Without it the slug is
+                                // sanitize_title() of the title, so renaming the tab would
+                                // silently move its URL (#/.../others) and break any link
+                                // or bookmark pointing at it.
+                                'id'    => 'others',
+                                'title'  => esc_html__('Visibility', 'chat-help'),
+                                'icon'   => 'icofont-settings',
+                                'dependency' => array('chat_layout', '!=', 'off', 'any'),
+                                'fields' => array(
+                                    // Names what this group actually holds — the device
+                                    // rules — rather than repeating the tab's own name.
+                                    array(
+                                        'id'    => 'heading',
+                                        'type'  => 'heading',
+                                        'content' => esc_html__('Devices', 'chat-help'),
+                                    ),
+                                    // device visibility
+                                    array(
+                                        'id'      => 'bubble-visibility',
+                                        'type'    => 'button_set',
+                                        'title' => esc_html__('Show Chat On', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Limit the chat to one screen size: desktop is above 991px, tablet 576–991px, mobile below 576px.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'everywhere' => esc_html__('Everywhere', 'chat-help'),
+                                            'desktop'    => esc_html__('Desktop Only', 'chat-help'),
+                                            'tablet'     => esc_html__('Tablet Only', 'chat-help'),
+                                            'mobile'     => esc_html__('Mobile Only', 'chat-help'),
+                                        ),
+
+                                        'default' => 'everywhere',
+                                    ),
+                                    // content visibility section band
+                                    array(
+                                        'type'    => 'heading',
+                                        'content' => esc_html__('Content Visibility', 'chat-help'),
+                                    ),
+                                    // pages visibility
+                                    array(
+                                        'id'       => 'visibility',
+                                        'type'     => 'checkbox',
+                                        'class'    => 'chat_whatsapp_column_2 visibility',
+                                        'title' => esc_html__('Enable Visibility Rules By', 'chat-help'),
+                                        'title_help' =>
+                                        '<div class="chat-help-info-label">' .
+                                            esc_html__('Select where the floating chat button should be visible. You can enable it by specific content types such as pages, posts, products, categories, or tags.', 'chat-help') .
+                                            '</div>',
+                                        'options' => array(
+                                            'theme_page'       => esc_html__('Theme Pages', 'chat-help'),
+                                            'page'             => esc_html__('Pages', 'chat-help'),
+                                            'posts'            => esc_html__('Posts', 'chat-help'),
+                                            'product'          => esc_html__('Products', 'chat-help'),
+                                            'category'         => esc_html__('Post Categories', 'chat-help'),
+                                            'tags'             => esc_html__('Post Tags', 'chat-help'),
+                                            'product_category' => esc_html__('Product Categories', 'chat-help'),
+                                            'product_tags'     => esc_html__('Product Tags', 'chat-help'),
+                                        ),
+
+                                    ),
+
+                                    array(
+                                        'id'            => 'visibility_by_theme_page',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'theme_page', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Theme Pages', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'theme_page_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected items.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'theme_page_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Theme Pages', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all theme pages at once, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'      => 'theme_page',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Theme Pages', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select a specific theme page where the chat bubble visibility rule should apply. Options include Blog, 404, or Search pages.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'post_page'   => esc_html__('Blog Page', 'chat-help'),
+                                                            '404_page'    => esc_html__('404 Page', 'chat-help'),
+                                                            'search_page' => esc_html__('Search Page', 'chat-help'),
+                                                        ),
+
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'dependency'    => array('theme_page_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_page',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'page', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Pages', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'page_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected pages.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'page_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Pages', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all pages across your site, instead of selecting individual pages.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'page',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Pages', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific pages where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => 'pages',
+
+                                                        'query_args'  => array(
+                                                            'posts_per_page' => -1,
+                                                        ),
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => false,
+                                                        'empty_message'    => esc_html__('You don\'t have any pages available.', 'chat-help'),
+                                                        'dependency'    => array('page_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_posts',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'posts', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Posts', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'posts_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected posts.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'posts_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Posts', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all posts across your site, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'posts',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Posts', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific posts where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'    => 'posts',
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'empty_message'    => esc_html__('You don\'t have any posts available.', 'chat-help'),
+                                                        'dependency'    => array('posts_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_product',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'product', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Products', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'product_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected products.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'product_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Products', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all products across your store, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'product',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Products', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific products where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'    => 'posts',
+                                                        'query_args'  => array(
+                                                            'post_type' => 'product',
+                                                            'posts_per_page' => 1000,
+                                                        ),
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'empty_message'    => esc_html__('You don\'t have any products available.', 'chat-help'),
+                                                        'dependency'    => array('product_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_category',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'category', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Post Categories', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'category_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected post categories.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'category_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Post Categories', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all post categories, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'category',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Post Categories', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific post categories where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'    => 'categories',
+                                                        'query_args'  => array(
+                                                            'posts_per_page' => 1000,
+                                                        ),
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'empty_message'    => esc_html__('You don\'t have any post categories available.', 'chat-help'),
+                                                        'dependency'    => array('category_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_tags',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'tags', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Post Tags', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'tags_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to include or exclude the selected post tags from displaying the chat bubble.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'   => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'tags_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Post Tags', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all post tags, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'tags',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Post Tags', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific post tags where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'    => 'tags',
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'empty_message'    => esc_html__('You don\'t have any post tags available.', 'chat-help'),
+                                                        'dependency'    => array('tags_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_product_category',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'product_category', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Product Categories', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'product_category_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected product categories.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'product_category_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Product Categories', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all product categories, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'product_category',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Product Categories', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific product categories where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'    => 'categories',
+                                                        'query_args'  => array(
+                                                            'taxonomy' => 'product_cat'
+                                                        ),
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'empty_message'    => esc_html__('You don\'t have any product categories available.', 'chat-help'),
+                                                        'dependency'    => array('product_category_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                    array(
+                                        'id'            => 'visibility_by_product_tags',
+                                        'type'          => 'accordion',
+                                        'class'         => 'padding-t-0',
+                                        'dependency'    => array('visibility', 'any', 'product_tags', 'any'),
+                                        'accordions'    => array(
+                                            array(
+                                                'title'     => esc_html__('Product Tags', 'chat-help'),
+                                                'fields'    => array(
+                                                    array(
+                                                        'id'    => 'product_tags_target',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Target', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Choose whether to show (Include) or hide (Exclude) the chat bubble on the selected product tags.', 'chat-help') .
+                                                            '</div>',
+                                                        'options' => array(
+                                                            'include' => esc_html__('Include', 'chat-help'),
+                                                            'exclude' => esc_html__('Exclude', 'chat-help'), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- An option key in a settings field, not a query argument.
+                                                        ),
+
+                                                    ),
+                                                    array(
+                                                        'id'    => 'product_tags_all',
+                                                        'type'  => 'checkbox',
+                                                        'title' => esc_html__('All Product Tags', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Enable this option to apply the chat bubble visibility rule to all product tags, instead of selecting them individually.', 'chat-help') .
+                                                            '</div>',
+                                                    ),
+                                                    // Include specific
+                                                    array(
+                                                        'id'    => 'product_tags',
+                                                        'type'  => 'select',
+                                                        'title' => esc_html__('Product Tags', 'chat-help'),
+                                                        'title_help' =>
+                                                        '<div class="chat-help-info-label">' .
+                                                            esc_html__('Select one or more specific product tags where the chat bubble visibility rule should apply.', 'chat-help') .
+                                                            '</div>',
+                                                        'options'    => 'tags',
+                                                        'query_args'  => array(
+                                                            'taxonomy' => 'product_tag'
+                                                        ),
+                                                        'chosen'      => true,
+                                                        'multiple'     => true,
+                                                        'sortable'    => true,
+                                                        'empty_message'    => esc_html__('You don\'t have any product tags available.', 'chat-help'),
+                                                        'dependency'    => array('product_tags_all', '!=', 'true', 'any'),
+                                                    ),
+                                                )
+                                            ),
+                                        )
+                                    ),
+                                )
+                            ),
+        );
+
+        if (!$isGlobal) {
+            // "Others" (site-wide visibility-by-content-type targeting) is
+            // meaningless for a single saved chat — a chat's targeting is
+            // handled by the separate "Assign Chats" page. (Backup used to be
+            // dropped here too; it now lives once, for everything, in
+            // Settings → Import/Export.)
+            array_splice($tabs, 4, 1);
+        }
+
+        return $tabs;
+    }
+}

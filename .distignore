@@ -1,0 +1,40 @@
+# Files kept out of WordPress.org. Read by rsync during deploy.
+# A leading slash anchors a pattern to the plugin root. Keep /build anchored:
+# src/Frontend/blocks/build ships.
+
+# Repo and CI
+/.git
+/.github
+/.wordpress-org
+/.distignore
+.gitignore
+/.vscode
+
+# Docs
+/README.md
+/RELEASING.md
+claude.md
+CLAUDE.md
+
+# Source for committed builds
+/chat-help-react
+/src/Frontend/assets/sass
+/src/Frontend/blocks/src
+
+# Tooling
+node_modules
+package.json
+package-lock.json
+yarn.lock
+yarn-error.log
+/composer.json
+/composer.lock
+/gulpfile.js
+/phpcs.xml
+/bin
+
+# Build output and junk
+/build
+*.zip
+*.map
+.DS_Store

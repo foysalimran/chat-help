@@ -1,0 +1,186 @@
+.wHelp_button {
+  &[class*="circle-animation-"] {
+    // Same reason as `.bubble__icon img` below, for the circular button: a
+    // media-library icon has no intrinsic sizing here. 30px tracks this
+    // button's own glyph size (`.circle-bubble` font-size), not the 20px the
+    // pill button uses.
+    .open-icon img,
+    .close-icon img {
+      width: calc(30px * var(--wHelp-btn-scale, 1));
+      height: calc(30px * var(--wHelp-btn-scale, 1));
+      max-width: none;
+      object-fit: contain;
+      display: block;
+    }
+    .open-icon {
+      color: var(--wHelp-icon-normal-color);
+      transition: 0.4s ease all;
+      left: 50%;
+      top: 50%;
+      position: absolute;
+      line-height: 0;
+    }
+    .close-icon {
+      position: absolute;
+      transition: 0.4s ease all;
+      color: var(--wHelp-icon-normal-color);
+      opacity: 0;
+      left: 50%;
+      top: 50%;
+      line-height: 0;
+    }
+    &:hover {
+      .open-icon {
+        color: var(--wHelp-icon-hover-color);
+      }
+      .close-icon {
+        color: var(--wHelp-icon-hover-color);
+      }
+    }
+  }
+  &.circle-animation-1 {
+    .open-icon {
+      transform: translate(-50%, -50%);
+    }
+    .close-icon {
+      transform: scale(0.7);
+    }
+  }
+  &.circle-animation-3 {
+    .open-icon {
+      transform: translate(-50%, -50%);
+    }
+    .close-icon {
+      transform: translate(-50%, -50%);
+    }
+  }
+  &:hover {
+    .bubble__icon {
+      color: var(--wHelp-icon-hover-color);
+      border-color: var(--wHelp-hover-icon-border-color);
+      &.icon_bg {
+        background-color: var(--wHelp-icon-hover-bg-color);
+      }
+      svg {
+        fill: var(--wHelp-icon-hover-color);
+      }
+    }
+  }
+  .bubble__icon {
+    width: calc(35px * var(--wHelp-btn-scale, 1));
+    height: calc(35px * var(--wHelp-btn-scale, 1));
+    min-width: calc(35px * var(--wHelp-btn-scale, 1));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 999;
+    transition: all 0.4s;
+    line-height: 0;
+    right: calc(-10px * var(--wHelp-btn-scale, 1));
+    color: var(--wHelp-icon-normal-color);
+    border-radius: var(--wHelp-icon-border-radius);
+    border: var(--wHelp-icon-border);
+    border-color: var(--wHelp-icon-border-color);
+    i, span.dashicons {
+      font-size: calc(20px * var(--wHelp-btn-scale, 1));
+    }
+    svg {
+      width: calc(20px * var(--wHelp-btn-scale, 1));
+    }
+    // A custom icon is whatever the user picked in the media library, at its
+    // natural size — an unconstrained <img> here rendered at full upload
+    // dimensions and tore the button apart. Match the icon font/SVG box, and
+    // `contain` so a non-square upload is letterboxed rather than squashed.
+    img {
+      width: calc(20px * var(--wHelp-btn-scale, 1));
+      height: calc(20px * var(--wHelp-btn-scale, 1));
+      max-width: none;
+      object-fit: contain;
+      display: block;
+    }
+    &--open {
+      left: calc(10px * var(--wHelp-btn-scale, 1));
+      top: 0px;
+      position: relative;
+      transition: 0.4s ease all;
+    }
+    &--close {
+      z-index: 2;
+      position: relative;
+      right: calc(11px * var(--wHelp-btn-scale, 1));
+      left: auto;
+      top: auto;
+      transition: 0.4s ease all;
+      opacity: 0;
+    }
+    &.icon_bg {
+      right: 0;
+      background-color: var(--wHelp-icon-normal-bg-color);
+    }
+    svg {
+      fill: var(--wHelp-icon-normal-color);
+    }
+    &.bubble-animation1 {
+      .bubble__icon--open {
+        top: 0;
+        left: calc(10px * var(--wHelp-btn-scale, 1));
+      }
+      .bubble__icon--close {
+        left: calc(17px * var(--wHelp-btn-scale, 1));
+        top: calc(16px * var(--wHelp-btn-scale, 1));
+        transform: scale(0.7);
+      }
+    }
+  }
+  &.block_btn {
+    .bubble__icon {
+      border: var(--wHelp-icon-border) !important;
+    }
+  }
+}
+.wHelp-show {
+  .wHelp_button {
+    &[class*="circle-animation-"] {
+      .open-icon {
+        opacity: 0;
+      }
+      .close-icon {
+        opacity: 1;
+      }
+    }
+    &.circle-animation-1 {
+      .open-icon {
+        transform: scale(0.7);
+      }
+      .close-icon {
+        transform: scale(1) translate(-50%, -50%);
+      }
+    }
+    .bubble__icon {
+      &.bubble-animation1 {
+        .bubble__icon--open {
+          top: calc(20px * var(--wHelp-btn-scale, 1));
+          left: calc(30px * var(--wHelp-btn-scale, 1));
+          transform: scale(0.7);
+        }
+        .bubble__icon--close {
+          transform: scale(1)
+            translate(
+              calc(-27px * var(--wHelp-btn-scale, 1)),
+              calc(-16px * var(--wHelp-btn-scale, 1))
+            );
+        }
+      }
+    }
+  }
+  .bubble__icon {
+    &--open {
+      bottom: calc(35px * var(--wHelp-btn-scale, 1));
+      opacity: 0;
+    }
+    &--close {
+      opacity: 1;
+    }
+  }
+}

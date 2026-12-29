@@ -1,0 +1,106 @@
+.wHelp_bubble {
+  .no-results {
+    text-align: center;
+    font-size: 14px;
+    color: red;
+  }
+  .tooltip_text {
+    visibility: visible;
+    background-color: #f5f7f9;
+    color: var(--wHelp-color-dark-primary);
+    padding: 4px 10px;
+    border-radius: 4px;
+    position: absolute;
+    z-index: 99999999999;
+    transition: all 0.3s;
+    left: 120%;
+    right: unset;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 1;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    text-wrap: initial;
+    text-transform: math-auto;
+    line-height: 22px;
+    letter-spacing: normal;
+    strong {
+      font-weight: 600;
+    }
+    &::after {
+      position: absolute;
+      content: "";
+      width: 10px;
+      height: 10px;
+      background-color: #f5f7f9;
+      top: 50%;
+      right: -4px;
+      z-index: 99999;
+      transform: translateY(-50%) rotate(130deg);
+    }
+  }
+  &.left_bottom,
+  &.left_middle {
+    .tooltip_text {
+      right: auto;
+      left: 100%;
+      margin-left: 10px;
+      margin-right: 0;
+      &::after {
+        left: -4px;
+        right: auto;
+      }
+    }
+  }
+  &.wHelp-show {
+    .tooltip_text {
+      visibility: hidden;
+      top: 100%;
+      opacity: 0;
+    }
+    .hover_tooltip {
+      .tooltip_text {
+        opacity: 0;
+        visibility: hidden;
+        right: 90%;
+      }
+    }
+  }
+
+  .hover_tooltip {
+    transition: all 0.3s;
+    .tooltip_text {
+      opacity: 0;
+      visibility: hidden;
+      right: 90%;
+    }
+    &:hover {
+      .tooltip_text {
+        opacity: 1;
+        visibility: visible;
+        right: 100%;
+      }
+    }
+  }
+  &.wHelp-show {
+    .hover_tooltip:hover .tooltip_text,
+    .hover_tooltip:hover .tooltip_text {
+      opacity: 0;
+      visibility: hidden;
+      right: 90%;
+    }
+  }
+  &.avatar-inactive {
+    a {
+      display: none;
+    }
+  }
+  .tooltip_text {
+    width: var(--bubble_button_tooltip_width);
+    background-color: var(--bubble_button_tooltip_background);
+    &::after {
+      background-color: var(--bubble_button_tooltip_background);
+    }
+  }
+}

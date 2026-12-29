@@ -1,0 +1,48 @@
+name: Deploy to WordPress.org
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check versions match the tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          header=$(sed -nE 's/^[[:space:]]*Version:[[:space:]]*([^[:space:]]+).*/\1/p' chat-whatsapp.php | head -n 1)
+          constant=$(sed -nE "s/.*define\('CHAT_HELP_VERSION',[[:space:]]*'([^']+)'.*/\1/p" chat-whatsapp.php | head -n 1)
+          stable=$(sed -nE 's/^Stable tag:[[:space:]]*([^[:space:]]+).*/\1/p' readme.txt | head -n 1)
+          echo "tag=$TAG header=$header constant=$constant stable=$stable"
+          if [ "$TAG" != "$header" ] || [ "$TAG" != "$constant" ] || [ "$TAG" != "$stable" ]; then
+            echo "::error::Version mismatch: tag=$TAG header=$header constant=$constant stable=$stable"
+            exit 1
+          fi
+
+      - name: Deploy to WordPress.org
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          generate-zip: true
+          dry-run: false
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: chat-help
+
+      - name: Create draft GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.deploy.outputs.zip-path }}
+          draft: true
+          generate_release_notes: true

@@ -1,0 +1,63 @@
+@tailwind utilities;
+@import "tailwindcss";
+
+.action_cell {
+  background-color: white;
+}
+.data_table_row:hover .action_cell {
+  background-color: #effcf9;
+}
+
+.slide-enter-active {
+  animation: slide 0.2s ease !important;
+}
+.slide-leave-active {
+  animation: slide-down 0.2s ease !important;
+}
+.slideup-enter-active {
+  animation: slide-down 0.2s ease-in !important;
+}
+@keyframes slide {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes slide-down {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.bg-opacity-50 {
+  opacity: 0.5 !important;
+}
+
+.csv_export_button {
+  position: relative;
+  cursor: not-allowed;
+}
+.csv_export_button::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  content: "PRO";
+  padding: 2px 4px;
+  font-size: 11px;
+  border-top-right-radius: 3px;
+  border-bottom-left-radius: 3px;
+  background-color: #ddd;
+  line-height: 12px;
+  font-weight: 600;
+}
+.csv_export_button:hover::after {
+  color: #118c7e;
+}

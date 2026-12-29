@@ -1,0 +1,19 @@
+.DS_Store
+/node_modules
+/package-lock.json
+/composer.lock
+/yarn.lock
+/build
+*.zip
+/yarn-error.log
+
+# Dev-only Composer packages (phpcs/wpcs coding-standards tooling). Only the
+# runtime autoloader (vendor/autoload.php + vendor/composer) is committed and
+# shipped. Running `composer install` (with dev) locally re-creates these for
+# linting, but they must never be committed — their test fixtures contain
+# intentional git merge-conflict markers that editors flag as real conflicts.
+/vendor/bin
+/vendor/squizlabs
+/vendor/wp-coding-standards
+/vendor/phpcsstandards
+/vendor/dealerdirect

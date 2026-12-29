@@ -1,0 +1,668 @@
+@import "tailwindcss" important;
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * WhatsApp Chat Help admin theme.
+ *
+ * The shared palette, byte-for-byte the same tokens Domain For Sale and Darkify
+ * Pro ship: a neutral shadcn/ui (new-york) base whose `--primary` is ink
+ * (#16181d), not a brand hue. Selection, focus and primary buttons all read as
+ * ink; the product's own colour lives where it belongs — the WhatsApp mark in
+ * the header, the upgrade CTAs, and the chart series — rather than on every
+ * active control. This is what makes the three plugins read as one admin.
+ */
+:root {
+  --radius: 0.625rem; /* 10px — inputs/buttons; cards use rounded-xl (12px) */
+
+  --background: #f4f5f7; /* app background */
+  --foreground: #1a1d21; /* primary heading / near-black text */
+
+  --card: #ffffff;
+  --card-foreground: #1a1d21;
+
+  --popover: #ffffff;
+  --popover-foreground: #1a1d21;
+
+  --primary: #16181d; /* ink — buttons, toggle ON, selected, focus */
+  --primary-foreground: #ffffff;
+
+  --secondary: #f1f2f4; /* chips / section chips */
+  --secondary-foreground: #1a1d21;
+
+  --muted: #f1f2f4; /* pill bg / inset fills */
+  --muted-foreground: #697180; /* muted body / secondary text */
+
+  --accent: #eef0f2; /* hover fills */
+  --accent-foreground: #1a1d21;
+
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+
+  --border: #e6e8eb; /* card border */
+  --input: #d5d9e0; /* control/input border */
+  --ring: #16181d; /* focus ring */
+
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1a1d21;
+  --sidebar-primary: #16181d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f2f4; /* active-nav pill bg */
+  --sidebar-accent-foreground: #1a1d21;
+  --sidebar-border: #e6e8eb;
+  --sidebar-ring: #16181d;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/*
+ * Scope a few base resets to the app root only, so we never fight the rest of
+ * wp-admin. Everything the React app renders lives under #chat_help_pro_react.
+ */
+#chat_help_pro_react {
+  color: var(--foreground);
+}
+
+/*
+ * wp-admin's common.css colors headings dark (#1d2327 / #3c434a) with selectors
+ * like `#wpbody-content h3`, which beat the app's inherited foreground and make
+ * unclassed headings nearly invisible in dark mode (e.g. the "Import Domain"
+ * title). Re-assert the theme foreground here. Tailwind utilities are imported
+ * `!important`, so any heading that sets its own `text-*` class still wins.
+ */
+#chat_help_pro_react h1,
+#chat_help_pro_react h2,
+#chat_help_pro_react h3,
+#chat_help_pro_react h4,
+#chat_help_pro_react h5,
+#chat_help_pro_react h6 {
+  color: var(--foreground);
+}
+
+#chat_help_pro_react *,
+#chat_help_pro_react *::before,
+#chat_help_pro_react *::after {
+  border-color: var(--border);
+}
+
+/* Offers table sticky action column hover (carried over from the old styles). */
+#chat_help_pro_react .action_cell {
+  background-color: var(--card);
+}
+#chat_help_pro_react .data_table_row:hover .action_cell {
+  background-color: var(--accent);
+}
+
+/*
+ * wp-admin embedding fixes. This stylesheet is bundled into the admin JS, which
+ * is only enqueued on the Domain For Sale page, so these overrides are scoped
+ * to our screen only.
+ *
+ * 1) Let the app fill the wp-admin content area (kill the default chrome gaps).
+ * 2) Sticky header positioned relative to avoid layout shifts.
+ */
+#wpcontent {
+  padding-left: 0 !important;
+}
+
+#wpbody-content {
+  padding-bottom: 0 !important;
+}
+
+/*
+ * Hide the WP admin footer (the review prompt + "Version x.y") on our screens
+ * — marker class name for greppability: ch-hide-admin-footer.
+ *
+ * The app fills the viewport and paints its own ground, so a strip of default
+ * wp-admin chrome under it reads as a seam rather than as part of the page
+ * (Darkify hides it the same way). Safe to keep un-scoped: this stylesheet only
+ * loads on our admin screens. The `.dark #wpfooter` colour rules further down
+ * are now inert but harmless.
+ */
+#wpfooter {
+  display: none;
+}
+
+/*
+ * Sticky footer (mirrors domain-for-sale-pro). The WP admin footer (#wpfooter)
+ * is pinned to the bottom of #wpwrap (its positioned ancestor). By making the
+ * app fill the viewport below the admin bar — and no more — the page is always
+ * exactly one screen tall on short pages (no scrollbar), with the footer at the
+ * bottom of the viewport, and grows naturally past it on tall pages. The fill
+ * is the app's own background (a flex column whose body grows via flex-1), so
+ * there's no two-tone "empty" gap above the footer.
+ */
+#wpwrap {
+  position: relative;
+}
+
+#chat_help_pro_react {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 32px); /* viewport minus the 32px admin bar */
+}
+
+@media (max-width: 782px) {
+  /* The admin bar is 46px tall on small screens. */
+  #chat_help_pro_react {
+    min-height: calc(100vh - 46px);
+  }
+}
+
+/*
+ * Pin the WordPress admin menu so it stays put while the plugin's own page
+ * scrolls — the behaviour Domain For Sale and Darkify ship.
+ *
+ * WP core only pins the menu when it FITS the viewport (`setPinMenu()` in
+ * common.js); a menu taller than the screen — any site with a few plugins —
+ * is left to scroll away with the page, which is what this replaces.
+ *
+ * Gated behind `body.ch-adminmenu-fixed`, added by AdminMenuScrollFix.jsx ONLY
+ * when the menu genuinely overflows on desktop. An install whose menu already
+ * fits keeps WP's own behaviour untouched.
+ *
+ * The gate is not optional. Giving `#adminmenuwrap` a non-visible overflow makes
+ * it a scroll container, and WP paints every non-current submenu at
+ * `position: absolute; left: 160px` — outside this 160px box — so the flyouts
+ * get clipped away entirely. (Per spec there is no partial escape: `overflow-x:
+ * visible` beside a scrolling `overflow-y` computes to `auto`.) The component
+ * re-anchors each flyout to real viewport coordinates on hover, which is what
+ * makes the containment below safe; the CSS alone would break hover, and has
+ * twice before.
+ */
+@media screen and (min-width: 783px) {
+  body.ch-adminmenu-fixed #adminmenuback {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    height: auto !important;
+  }
+
+  body.ch-adminmenu-fixed #adminmenuwrap {
+    position: fixed !important;
+    top: 32px; /* below the fixed 32px admin bar */
+    bottom: 0;
+    height: auto !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* The menu still scrolls by wheel, trackpad, keyboard and touch; only the
+       scrollbar chrome is hidden, so it doesn't sit against the plugin rail. */
+    scrollbar-width: none;
+  }
+
+  body.ch-adminmenu-fixed #adminmenuwrap::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  /* A flyout re-anchored by AdminMenuScrollFix is taken out of the scrolling
+     box, so it must outrank the app chrome it now paints over. */
+  body.ch-adminmenu-fixed #adminmenu .wp-submenu[data-ch-flyout] {
+    z-index: 10000;
+  }
+}
+
+/*
+ * Seamless chrome below the app. When the WP admin menu is taller than the
+ * viewport (sites with many plugins), WordPress stretches #wpwrap past the
+ * app's viewport-fill and the page scrolls — core behavior on every admin
+ * screen, outside the app's control. Recolor the content column to the app's
+ * light background so that overflow area reads as part of the page instead of
+ * an empty two-tone band. (Dark mode does the same further down via `.dark`.)
+ * Safe to keep global: this stylesheet only loads on our admin screens.
+ */
+#wpcontent,
+#wpbody,
+#wpbody-content {
+  background-color: var(--background);
+}
+
+/*
+ * Sticky header. On desktop the wp-admin bar is position:fixed (32px tall), so
+ * the header must stick BELOW it — otherwise it scrolls up under the admin bar
+ * and disappears. On <=782px the admin bar is position:absolute (it scrolls
+ * away), so the header sticks to the very top.
+ */
+#chat_help_pro_react .dfs-app-header {
+  position: sticky;
+  top: 32px;
+  z-index: 30;
+  background-color: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+@media screen and (max-width: 782px) {
+  #chat_help_pro_react .dfs-app-header {
+    top: 0;
+  }
+}
+
+/*
+ * ── Settings shell (SettingsPage.jsx) ───────────────────────────────────────
+ *
+ * The settings card sits flush against the WP admin chrome and the PAGE
+ * scrolls; the rail and the toolbar stay put by sticking to the viewport,
+ * rather than by locking the shell's height (Darkify's arrangement — the one
+ * the Live Preview column's scroll math is built around).
+ *
+ * Offsets: the wp-admin bar is position:fixed at 32px on desktop, and the app
+ * header (`.dfs-app-header`, `h-16`) sticks below it — so anything pinned under
+ * both clears 96px. At <=782px the admin bar scrolls away and the app header
+ * sticks to 0, leaving just its own 64px.
+ */
+#chat_help_pro_react .ch-below-header {
+  position: sticky;
+  top: 96px; /* 32 (admin bar) + 64 (app header) */
+  z-index: 20;
+}
+
+@media screen and (max-width: 782px) {
+  #chat_help_pro_react .ch-below-header {
+    top: 64px;
+  }
+}
+
+
+/*
+ * The section rail sticks directly below the app header — the toolbar sits
+ * BESIDE it, in the content region, so the two headers line up across the
+ * divider.
+ *
+ * `height` (not `min-height`): the rail owns exactly one viewport of space and
+ * never grows past it, so its own header stays pinned while the nav list below
+ * scrolls INSIDE it (see SectionSidebar's RailBody — the scroll lives on the
+ * inner list wrapper, `.ch-rail-scroll`). Sticky positioning and internal
+ * scrolling have to be two different elements: a `position: sticky` box that is
+ * also its own scroll container is a known wheel-scroll hit-testing trouble
+ * spot across browsers.
+ */
+/*
+ * How much fixed chrome sits above the page: the WP admin bar plus this app's
+ * own header, plus the sub-tab row on the routes that show one (Custom Chats /
+ * Assign Chats). Measuring it in one variable is what keeps the rail's sticky
+ * offset and the "one screen tall" minimum honest — hard-coding 96px made
+ * every sub-tab page overflow by exactly the height of that row.
+ */
+@media screen and (min-width: 783px) {
+  #chat_help_pro_react {
+    --ch-chrome: 96px; /* 32px admin bar + 64px header */
+  }
+
+  #chat_help_pro_react:has(.ch-subnav) {
+    --ch-chrome: 141px; /* + 45px sub-tab row */
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 782px) {
+  #chat_help_pro_react {
+    --ch-chrome: 64px; /* no admin bar offset at this width */
+  }
+
+  #chat_help_pro_react:has(.ch-subnav) {
+    --ch-chrome: 109px;
+  }
+}
+
+@media screen and (min-width: 783px) {
+  #chat_help_pro_react .ch-rail-sticky {
+    position: sticky;
+    top: var(--ch-chrome);
+    align-self: flex-start;
+    height: calc(100vh - var(--ch-chrome));
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 782px) {
+  #chat_help_pro_react .ch-rail-sticky {
+    top: var(--ch-chrome);
+    height: calc(100vh - var(--ch-chrome));
+  }
+}
+
+/* The rail's scrolling nav list. Slim and theme-aware so it reads as part of
+   the sidebar rather than OS chrome, and painted only while it overflows. */
+#chat_help_pro_react .ch-rail-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  overscroll-behavior: contain;
+}
+
+#chat_help_pro_react .ch-rail-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+#chat_help_pro_react .ch-rail-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#chat_help_pro_react .ch-rail-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 4px;
+}
+
+/* Keeps a short section (two fields) from leaving the rail's own column
+   ending in mid-air above a band of empty page. */
+@media screen and (min-width: 783px) {
+  #chat_help_pro_react .ch-settings-row {
+    min-height: calc(100vh - var(--ch-chrome));
+  }
+}
+
+
+/*
+ * Indeterminate progress bar for the Live Preview's in-place refresh: a short
+ * segment sweeps across the top of the stage while the server re-renders, so a
+ * settings change reads as "updating" without blanking the frame that is
+ * already there.
+ */
+@keyframes ch-preview-progress {
+  0% {
+    left: -35%;
+    width: 35%;
+  }
+  60% {
+    left: 100%;
+    width: 45%;
+  }
+  100% {
+    left: 100%;
+    width: 45%;
+  }
+}
+
+.ch-preview-progress-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--primary);
+  animation: ch-preview-progress 1.1s ease-in-out infinite;
+}
+
+/* Smooth page content transitions */
+#chat_help_pro_react main {
+  transition: opacity 0.15s ease-out;
+}
+
+/*
+ * react-select controls: WordPress core forms.css forces `min-height: 40px` on
+ * every admin <input>, which inflates the select control. Keep these compact
+ * (30px) by neutralising that on the react-select input and tightening padding.
+ */
+#chat_help_pro_react .dfs-rs__control {
+  min-height: 30px;
+}
+#chat_help_pro_react .dfs-rs__value-container {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+#chat_help_pro_react .dfs-rs__input-container {
+  margin: 0;
+  padding: 0;
+}
+#chat_help_pro_react .dfs-rs__input-container input {
+  min-height: 0 !important;
+  height: auto;
+}
+
+/*
+ * Same WordPress forms.css `min-height: 40px` inflates every shadcn <Input>
+ * past the design system's h-9 (36px), leaving text inputs taller than the
+ * equally-sized <button>/<Select> controls next to them (e.g. the search box
+ * beside the date-range picker in the Offers/Domains filters). Let the
+ * component's own Tailwind height win so all controls line up at 36px.
+ */
+#chat_help_pro_react [data-slot="input"] {
+  min-height: 0;
+}
+
+/*
+ * Theme-aware form controls. WordPress core forms.css sets a hard
+ * `background-color: #fff` and `color: #2c3338` on every admin input/textarea/
+ * select with `input[type=...]` specificity, which beats Tailwind's
+ * `bg-transparent`/`text-foreground` classes — so in dark mode the fields stay
+ * white. Re-assert the theme variables here, scoped to the app root (#id wins
+ * the specificity battle), so the controls follow light/dark like everything
+ * else. Native checkbox/radio are excluded (they have their own styling).
+ */
+#chat_help_pro_react
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+    [type="color"]
+  ):not([type="file"]),
+#chat_help_pro_react textarea,
+#chat_help_pro_react select {
+  background-color: transparent;
+  color: var(--foreground);
+  border-color: var(--input);
+}
+
+#chat_help_pro_react input::placeholder,
+#chat_help_pro_react textarea::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
+/* Native <select> dropdown options render with OS colors; keep them readable. */
+#chat_help_pro_react select option {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
+/*
+ * wp-admin adds a global box-shadow "focus ring" to a:focus / button:focus
+ * (common.css). That ring — not `outline` — is what shows through, so Tailwind's
+ * `focus:outline-none` alone can't remove it. Neutralize it here, scoped to the
+ * app. shadcn's own focus-visible rings are !important and still win where the
+ * components intend to show them.
+ */
+#chat_help_pro_react a:focus,
+#chat_help_pro_react button:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+/*
+ * The same ring, in the surfaces that CANNOT be reached by the rule above:
+ * dropdowns, selects, popovers, dialogs and sheets are portaled to <body>, so
+ * they sit outside the app root. Radix moves focus to an item as you hover it,
+ * which is what made wp-admin's blue ring trace the hovered menu row.
+ */
+[data-slot="dropdown-menu-content"] :is(a, button):focus,
+[data-slot="select-content"] :is(a, button):focus,
+[data-slot="popover-content"] :is(a, button):focus,
+[data-slot="dialog-content"] :is(a, button):focus,
+[data-slot="sheet-content"] :is(a, button):focus,
+[data-slot="dropdown-menu-item"]:focus,
+[data-slot="select-item"]:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+/*
+ * Dark mode chrome. The `.dark` class is set on <html>, but the surrounding
+ * wp-admin chrome (body, content column, footer) keeps WordPress's light
+ * background — which shows around and below the app (e.g. the strip beneath the
+ * admin footer). This stylesheet only loads on our screens, so it's safe to
+ * recolor that chrome to the app background while dark mode is active. Light
+ * mode and other admin pages are untouched.
+ */
+.dark body.wp-admin,
+.dark #wpwrap,
+.dark #wpcontent,
+.dark #wpbody,
+.dark #wpbody-content,
+.dark #wpfooter {
+  background-color: var(--background);
+}
+
+.dark #wpfooter {
+  border-top-color: var(--border);
+}
+
+/*
+ * Native <input type="time"/date/datetime-local"> clock/calendar icon: the
+ * browser paints it near-black by default, which is invisible against a dark
+ * input background. `invert()` flips it to near-white in dark mode only.
+ */
+.dark input[type="time"]::-webkit-calendar-picker-indicator,
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+}
+
+.dark #wpfooter,
+.dark #wpfooter p,
+.dark #wpfooter #footer-thankyou,
+.dark #wpfooter #footer-upgrade {
+  color: var(--muted-foreground);
+}
+
+.dark #wpfooter a {
+  color: var(--primary);
+}
+
+/*
+ * Mobile nav sheet. Radix portals it to <body>, where it's position:fixed with
+ * inset-y-0 (top:0). The wp-admin bar (#wpadminbar) is fixed on top of that, so
+ * the first menu items hide behind it. Offset the sheet below the admin bar
+ * using WordPress's own heights (32px desktop, 46px at ≤782px). This selector
+ * is intentionally global (not scoped to the app root) because the sheet lives
+ * outside it; safe since this stylesheet only loads on our admin screen.
+ */
+.dfs-mobile-nav {
+  margin-top: 32px !important;
+  bottom: auto !important;
+  height: calc(100% - 32px) !important;
+}
+
+@media screen and (max-width: 782px) {
+  .dfs-mobile-nav {
+    margin-top: 46px !important;
+    height: calc(100% - 46px) !important;
+  }
+}
+
+/* ── Responsive table ─────────────────────────────────────────────────────── */
+@media screen and (max-width: 640px) {
+  #chat_help_pro_react table th,
+  #chat_help_pro_react table td {
+    padding-inline: 12px;
+    padding-block: 10px;
+  }
+}
+
+@keyframes dfs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/*
+ * Add Chat dialog. The dialog surface is `--card` (white) rather than the app's
+ * grey `--background`, and the controls on it follow: inputs are
+ * `bg-transparent` and outline buttons are `bg-background`, so on a white
+ * surface they read as grey wells punched into it. Scoped by class — the
+ * dialog renders in a portal outside the app root, so the usual
+ * `#chat_help_pro_react` prefix would not match it.
+ */
+.chp-add-chat :is(input, textarea) {
+  background-color: var(--card);
+}
+
+.chp-add-chat button[data-slot="select-trigger"],
+.chp-add-chat [role="combobox"],
+.chp-add-chat button[data-slot="button"][class*="bg-background"] {
+  background-color: var(--card);
+}

@@ -1,0 +1,161 @@
+:root {
+  --wHelp-color-primary: #0b5a51;
+  --wHelp-color-dark-primary: #0d1321;
+  --wHelp-color-secondary: #084840;
+  --wHelp-color-dark-secondary: #161e2e;
+  --wHelp-color-active: #26c281;
+  --wHelp-color-inactive: #f1a528;
+  --wHelp-color-offline: #a4a4a4;
+  --wHelp-color-message: #f1f0f0;
+  --wHelp-color-light: #ffffff;
+  --wHelp-color-dark: #222;
+  --wHelp-color-dark-mode: #006289;
+  --wHelp-color-dark-mode2: #0b5572;
+  --wHelp-color-border: #dfe1e3;
+  --wHelp-shadow: 0 7px 15px 1px rgb(55 62 70 / 7%);
+}
+
+[class*="wHelp"] * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+// Header close (×) button — sits in the top-right corner of the popup header
+// (Box Header → "Show Close Icon"), giving visitors a second, more obvious
+// way to dismiss the widget besides re-clicking the floating bubble.
+.wHelp-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--wHelp-color-light);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+  }
+}
+
+// Default (built-in) agent avatar — shows the agent's initials instead of a
+// static placeholder photo. Base colors are a solid primary/white pairing so
+// every browser gets a readable circle; the color-mix() block upgrades that
+// to a soft tinted look (matching the reference design) in browsers that
+// support it, without needing a JS/PHP color-blend fallback.
+.chat_help_avatar_initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  background-color: var(--wHelp-color-primary);
+  color: var(--wHelp-color-light);
+}
+@supports (background-color: color-mix(in srgb, red 50%, white)) {
+  .chat_help_avatar_initials {
+    background-color: color-mix(in srgb, var(--wHelp-color-primary) 15%, white);
+    color: var(--wHelp-color-primary);
+  }
+}
+.dark-mode,
+.night-mode {
+  .chat_help_avatar_initials {
+    background-color: var(--wHelp-color-primary);
+    color: var(--wHelp-color-dark-primary);
+  }
+}
+@supports (background-color: color-mix(in srgb, red 50%, white)) {
+  .dark-mode,
+  .night-mode {
+    .chat_help_avatar_initials {
+      background-color: color-mix(in srgb, var(--wHelp-color-primary) 30%, black);
+      color: var(--wHelp-color-primary);
+    }
+  }
+}
+
+.wHelp-scroll {
+  max-height: 295px;
+  overflow-y: scroll;
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background-color: var(--wHelp-color-message);
+    margin-block: 4px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--wHelp-color-primary);
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    opacity: 0.2;
+  }
+}
+
+.wHelp_bubble {
+  .wHelp__send-message {
+    &.agent_input {
+      background-color: var(--wHelp-color-message);
+      padding: 0;
+      &:hover {
+        background-color: var(--wHelp-color-message);
+      }
+      input {
+        width: 100%;
+        padding: 10px 45px 10px 12px;
+        background-color: var(--wHelp-color-message);
+        border: 1px solid transparent;
+        border-radius: 30px;
+        font-size: 16px;
+        line-height: 16px;
+        &:hover,
+        &:focus {
+          outline: none;
+          border: 1px solid var(--wHelp-color-primary);
+        }
+        &.error {
+          border-color: red;
+        }
+      }
+      label.error {
+        display: none !important;
+      }
+      i {
+        font-size: 20px;
+        margin: 0;
+      }
+      button.send_agent_with_input {
+        position: absolute;
+        width: 35px;
+        height: 35px;
+        left: auto;
+        right: 5px;
+        color: var(--text-color);
+        background-color: var(--wHelp-color-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 1px solid transparent;
+        cursor: pointer;
+        &:hover {
+          background-color: var(--wHelp-color-secondary);
+          color: var(--text-hover-color);
+        }
+      }
+    }
+  }
+}

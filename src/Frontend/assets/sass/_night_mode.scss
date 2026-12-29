@@ -1,0 +1,103 @@
+.night-mode {
+  .wHelp-multi__popup {
+    background-color: var(--wHelp-color-dark-primary);
+    .user {
+      background-color: var(--wHelp-color-dark-secondary);
+      color: var(--wHelp-color-light);
+    }
+    .search {
+      input {
+        background-color: var(--wHelp-color-dark-secondary);
+        color: var(--wHelp-color-light);
+      }
+    }
+    &__content {
+      .user__info--name,
+      .user__info--title {
+        color: var(--wHelp-color-light);
+      }
+    }
+  }
+  .wHelp--checkbox {
+    label {
+      color: var(--wHelp-color-light);
+      a {
+        color: var(--wHelp-color-light);
+        text-decoration: none !important;
+      }
+    }
+  }
+  .wHelp__popup {
+    background-color: var(--wHelp-color-dark-primary);
+    &--header {
+      .info {
+        &__name {
+          color: var(--wHelp-color-light);
+        }
+        &__title {
+          color: var(--wHelp-color-light);
+        }
+      }
+    }
+    &__content {
+      background-color: var(--wHelp-color-dark-primary);
+    }
+    .sms__text {
+      background-color: var(--wHelp-color-dark-secondary);
+      color: var(--wHelp-color-light);
+      .agent-message {
+        color: var(--wHelp-color-light);
+      }
+      &::before {
+        border-right-color: var(--wHelp-color-dark-secondary);
+      }
+    }
+    .current-time {
+      color: var(--wHelp-color-light);
+    }
+    .user-text {
+      input,
+      textarea {
+        background-color: var(--wHelp-color-dark-secondary) !important;
+        border: var(--wHelp-color-dark-mode);
+        color: var(--wHelp-color-light);
+        &::placeholder {
+          color: var(--wHelp-color-light);
+        }
+      }
+      label {
+        color: var(--wHelp-color-light);
+        &.error {
+          color: #ff0000;
+        }
+      }
+    }
+  }
+  .wHelp-scroll {
+    &::-webkit-scrollbar-track {
+      background-color: var(--wHelp-color-dark-secondary);
+    }
+  }
+  .wHelp--checkbox {
+    color: var(--wHelp-color-light);
+  }
+
+  &.whatsapp_theme {
+    .wHelp-multi__popup {
+      background-color: var(--wHelp-color-dark-primary);
+      #search-input {
+        background-color: var(--wHelp-color-dark-secondary);
+      }
+      &::before {
+        opacity: 1;
+      }
+    }
+    .wHelp__popup {
+      &__content {
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
