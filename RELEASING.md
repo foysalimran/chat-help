@@ -24,13 +24,13 @@ Run everything from the plugin root.
    cd src/Frontend/blocks && yarn install && yarn build && cd ../../..
    ```
 
-4. Build with `yarn install && yarn build`. Commit on a release branch and push it. `main` only takes pull requests, and only when `php70` is green. Open a pull request into `main` titled `Release X.Y.Z`, and merge it with a commit message that starts with `Release `:
+4. Build with `yarn install && yarn build`. Commit on a release branch and push it. `main` only takes pull requests, and only when `php74` is green. Open a pull request into `main` titled `Release X.Y.Z`, and merge it with a commit message that starts with `Release `:
 
    ```bash
    gh pr merge <number> --merge --subject "Release X.Y.Z"
    ```
 
-   Wait until `php70` is green on `main` too, then tag that commit (no `v` prefix). Only the repository owner can push tags. Pushing the tag starts the release:
+   Wait until `php74` is green on `main` too, then tag that commit (no `v` prefix). Only the repository owner can push tags. Pushing the tag starts the release:
 
    ```bash
    git switch main && git pull

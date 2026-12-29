@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  # Release gate: the deploy job runs only when php70 passed on the exact
+  # Release gate: the deploy job runs only when php74 passed on the exact
   # commit being tagged.
   gate:
     name: Required checks on the tagged commit
@@ -21,10 +21,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: php70 passed on this commit
+      - name: php74 passed on this commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/require-checks.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA" php70
+        run: bash .github/scripts/require-checks.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA" php74
 
   deploy:
     name: Deploy
