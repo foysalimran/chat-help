@@ -1145,6 +1145,105 @@ class FloatingChatFields
 
                                         ),
                                     ),
+                                    // Outside the hours
+                                    array(
+                                        'id' => 'offline_heading',
+                                        'type' => 'heading',
+                                        'content' => esc_html__('When You’re Offline', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_action',
+                                        'type' => 'select',
+                                        'title' => esc_html__('Outside Your Hours', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Choose what visitors can do outside the availability hours. In the multi-agent layouts this applies when no agent is available.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'message' => esc_html__('Keep taking messages', 'chat-help'),
+                                            'hide' => esc_html__('Hide the chat', 'chat-help'),
+                                            'block' => esc_html__('Block the chat', 'chat-help'),
+                                            'other' => esc_html__('Send visitors elsewhere', 'chat-help'),
+                                        ),
+                                        'default' => 'message',
+                                    ),
+                                    array(
+                                        'type' => 'submessage',
+                                        'style' => 'info',
+                                        'content' => esc_html__('Visitors see the chat but can’t send you a message outside your hours. Choose “Keep taking messages” to receive them in WhatsApp and reply when you’re back.', 'chat-help'),
+                                        'dependency' => array('offline_action', '==', 'block', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_back_time',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Show When You’re Back', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Show visitors the next time you’re available, such as “Back at 9:00 AM”. The time is shown in the visitor’s own timezone.', 'chat-help') . '</div>',
+                                        'text_on' => esc_html__('Yes', 'chat-help'),
+                                        'text_off' => esc_html__('No', 'chat-help'),
+                                        'default' => true,
+                                        'dependency' => array('offline_action', '!=', 'hide', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_other_type',
+                                        'type' => 'button_set',
+                                        'title' => esc_html__('Send Visitors To', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Outside your hours, visitors write to another WhatsApp number, or get a button that opens a page such as your contact form.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'number' => esc_html__('Another WhatsApp number', 'chat-help'),
+                                            'link'   => esc_html__('A link', 'chat-help'),
+                                        ),
+                                        'default' => 'number',
+                                        'dependency' => array('offline_action', '==', 'other', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_other_number',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Offline WhatsApp Number', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('The WhatsApp number that receives messages outside your hours, with the country code.', 'chat-help') . '</div>',
+                                        'dependency' => array('offline_action|offline_other_type', '==|==', 'other|number', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_other_url',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Offline Link', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('The page visitors open outside your hours, such as your contact page.', 'chat-help') . '</div>',
+                                        'placeholder' => 'https://',
+                                        'dependency' => array('offline_action|offline_other_type', '==|==', 'other|link', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_other_text',
+                                        'type' => 'text',
+                                        'title' => esc_html__('Offline Button Label', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('The label of the button visitors see instead of the chat.', 'chat-help') . '</div>',
+                                        'default' => esc_html__('Contact us another way', 'chat-help'),
+                                        'dependency' => array('offline_action', '==', 'other', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'hide_offline_agents',
+                                        'type' => 'switcher',
+                                        'title' => esc_html__('Hide Offline Agents', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Only list the agents who are available now. When nobody is available, the setting above applies.', 'chat-help') . '</div>',
+                                        'text_on' => esc_html__('Yes', 'chat-help'),
+                                        'text_off' => esc_html__('No', 'chat-help'),
+                                        'default' => false,
+                                        'dependency' => array('chat_layout', 'any', 'multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'offline_holidays',
+                                        'type' => 'repeater',
+                                        'title' => esc_html__('Days Off', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Holidays and other days when the chat is offline all day, whatever the hours above say.', 'chat-help') . '</div>',
+                                        'button_title' => esc_html__('Add Days Off', 'chat-help'),
+                                        'fields' => array(
+                                            array(
+                                                'id'    => 'holiday_from',
+                                                'type'  => 'date',
+                                                'title' => esc_html__('First Day', 'chat-help'),
+                                            ),
+                                            array(
+                                                'id'    => 'holiday_to',
+                                                'type'  => 'date',
+                                                'title' => esc_html__('Last Day', 'chat-help'),
+                                            ),
+                                        ),
+                                    ),
                                 )
                             ),
 
@@ -2542,6 +2641,20 @@ class FloatingChatFields
                                         'dependency' => array('chat_layout', 'any', 'form,agent,agent_input,multi,multi_agent_form', 'any'),
                                     ),
 
+                                    array(
+                                        'id' => 'auto_open_trigger',
+                                        'type' => 'select',
+                                        'title' => esc_html__('Open the Popup', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('Choose when the popup opens by itself.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'delay' => esc_html__('After a delay', 'chat-help'),
+                                            'scroll' => esc_html__('After scrolling down the page', 'chat-help'),
+                                            'exit' => esc_html__('When the visitor is about to leave (computers only)', 'chat-help'),
+                                            'pages' => esc_html__('After visiting several pages', 'chat-help'),
+                                        ),
+                                        'default' => 'delay',
+                                        'dependency' => array('autoshow-popup|chat_layout', '==|any', 'true|form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
                                     // Auto open popup timeout
                                     array(
                                         'id' => 'auto_open_popup_timeout',
@@ -2549,15 +2662,65 @@ class FloatingChatFields
                                         'title' => esc_html__('Auto Open Popup Timeout', 'chat-help'),
                                         'title_help' =>
                                         '<div class="chat-help-info-label">' .
-                                            esc_html__('Set the delay (in seconds) before the chat popup automatically opens after the page loads.', 'chat-help') .
+                                            esc_html__('Set the delay, in milliseconds, before the chat popup opens after the page loads (1000 ms is one second).', 'chat-help') .
                                             '</div>',
 
                                         'min' => 0,
                                         'max' => 30000,
                                         'step' => 100,
                                         'default' => 0,
-                                        'dependency' => array('autoshow-popup|chat_layout', '==|any', 'true|form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                        'dependency' => array('autoshow-popup|auto_open_trigger|chat_layout', '==|any|any', 'true|delay,pages|form,agent,agent_input,multi,multi_agent_form', 'any'),
                                         'unit'       => __('ms', 'chat-help'),
+                                    ),
+                                    array(
+                                        'id' => 'auto_open_scroll',
+                                        'type' => 'slider',
+                                        'title' => esc_html__('Scroll Depth', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('How far down the page the visitor scrolls before the popup opens.', 'chat-help') . '</div>',
+                                        'min' => 5,
+                                        'max' => 100,
+                                        'step' => 5,
+                                        'default' => 50,
+                                        'unit' => '%',
+                                        'dependency' => array('autoshow-popup|auto_open_trigger|chat_layout', '==|==|any', 'true|scroll|form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'auto_open_pages',
+                                        'type' => 'slider',
+                                        'title' => esc_html__('Number of Pages', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('The popup opens when the visitor reaches this page of their visit.', 'chat-help') . '</div>',
+                                        'min' => 2,
+                                        'max' => 20,
+                                        'step' => 1,
+                                        'default' => 3,
+                                        'unit' => esc_html__('pages', 'chat-help'),
+                                        'dependency' => array('autoshow-popup|auto_open_trigger|chat_layout', '==|==|any', 'true|pages|form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'auto_open_repeat',
+                                        'type' => 'select',
+                                        'title' => esc_html__('How Often', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('How often the popup opens by itself for the same visitor. Visitors can always open it themselves.', 'chat-help') . '</div>',
+                                        'options' => array(
+                                            'closed' => esc_html__('On every page, until the visitor closes it', 'chat-help'),
+                                            'visit' => esc_html__('Once per visit', 'chat-help'),
+                                            'days' => esc_html__('Once every few days', 'chat-help'),
+                                            'always' => esc_html__('On every page, even after closing it', 'chat-help'),
+                                        ),
+                                        'default' => 'closed',
+                                        'dependency' => array('autoshow-popup|chat_layout', '==|any', 'true|form,agent,agent_input,multi,multi_agent_form', 'any'),
+                                    ),
+                                    array(
+                                        'id' => 'auto_open_days',
+                                        'type' => 'slider',
+                                        'title' => esc_html__('Days Between', 'chat-help'),
+                                        'title_help' => '<div class="chat-help-info-label">' . esc_html__('The popup stays closed for this many days after it opened by itself.', 'chat-help') . '</div>',
+                                        'min' => 1,
+                                        'max' => 30,
+                                        'step' => 1,
+                                        'default' => 3,
+                                        'unit' => esc_html__('days', 'chat-help'),
+                                        'dependency' => array('autoshow-popup|auto_open_repeat|chat_layout', '==|==|any', 'true|days|form,agent,agent_input,multi,multi_agent_form', 'any'),
                                     ),
 
                                     // changeing bubble animations

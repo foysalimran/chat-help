@@ -99,9 +99,6 @@ wHelpUserTexts.forEach((el) => {
 const wHelpButtons = document.querySelectorAll(".wHelpButtons");
 const wHelpChatAvailability = document.querySelector(".chat-availability");
 const subtitleEl = document.querySelector(".info__title");
-const wHelp_agent = document.querySelector(".wHelp_agent");
-const wHelp_form = document.querySelector(".wHelp_form");
-const wHelp_agent_input = document.querySelector(".wHelp_agent_input");
 
 
 /******************** CLICK AND LEAD TRACKING ********************/
@@ -194,9 +191,6 @@ document.addEventListener("click", function (e) {
   });
 });
 
-// Configuration from external script
-const { autoShowPopup, autoOpenPopupTimeout } = chat_help_script;
-
 /******************** 01. CURRENT TIME ********************/
 if (wHelpCurrentTime) {
   const today = new Date();
@@ -209,6 +203,7 @@ const toggleChatBtn = () => {
   [...wHelp, ...wHelpMulti].forEach((item) =>
     item.classList.toggle("wHelp-show"),
   );
+  wHelpVisitorToggled();
 };
 wHelpBubble.forEach((item) => {
   if (!noBubble) {
@@ -230,6 +225,7 @@ document.querySelectorAll(".wHelp-popup-close").forEach((item) => {
   item.addEventListener("click", (e) => {
     e.preventDefault();
     [...wHelp, ...wHelpMulti].forEach((el) => el.classList.remove("wHelp-show"));
+    wHelpVisitorToggled();
   });
 });
 
@@ -274,14 +270,19 @@ const WHELP_DAYS = [
   "saturday",
 ];
 
-// Weekday (0 = Sunday) and minutes since midnight, now, in `timezone`.
-function wHelpNow(timezone) {
-  const date = new Date();
+const wHelpPad = (n) => String(n).padStart(2, "0");
+
+// Weekday (0 = Sunday), minutes since midnight and date (YYYY-MM-DD) of a
+// moment, by default now, in `timezone`.
+function wHelpNow(timezone, date = new Date()) {
   try {
     const parts = {};
     new Intl.DateTimeFormat("en-US", {
       timeZone: timezone || undefined,
       weekday: "long",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
       hourCycle: "h23",
@@ -293,12 +294,14 @@ function wHelpNow(timezone) {
     return {
       day: WHELP_DAYS.indexOf(String(parts.weekday).toLowerCase()),
       minutes: (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10),
+      date: `${parts.year}-${parts.month}-${parts.day}`,
     };
   } catch (e) {
     // Unknown timezone name: fall back to the visitor's own clock.
     return {
       day: date.getDay(),
       minutes: date.getHours() * 60 + date.getMinutes(),
+      date: `${date.getFullYear()}-${wHelpPad(date.getMonth() + 1)}-${wHelpPad(date.getDate())}`,
     };
   }
 }
@@ -317,46 +320,185 @@ function wHelpParseRange(range) {
   return [start, end];
 }
 
-function isAvailable(available, timezone) {
-  const now = wHelpNow(timezone);
-  let isAvailable = false;
-  let almost_available = false;
+// Days since 1970 of a YYYY-MM-DD date, and back.
+const wHelpDayNumber = (iso) => Math.round(Date.parse(`${iso}T00:00:00Z`) / 864e5);
+const wHelpIsoDate = (number) => new Date(number * 864e5).toISOString().slice(0, 10);
+
+/*
+ * Whether the hours in `available` cover this moment and, when they don't, the
+ * moment they start next. `holidays` is a list of [first day, last day] pairs
+ * on which no hours start.
+ */
+function wHelpSchedule(available, timezone, holidays = []) {
   if (!available || typeof available !== "object") {
-    return { isAvailable, almost_available };
+    return { online: available === null, next: null };
   }
-  const rangeFor = (day) => {
-    for (const key in available) {
-      if (
-        Object.prototype.hasOwnProperty.call(available, key) &&
-        String(key).toLowerCase() === WHELP_DAYS[day]
-      ) {
-        return wHelpParseRange(available[key]);
-      }
-    }
-    return null;
+  const now = wHelpNow(timezone);
+  const today = wHelpDayNumber(now.date);
+  // Hours that start `offset` days from today.
+  const rangeOn = (offset) => {
+    const iso = wHelpIsoDate(today + offset);
+    if (holidays.some((days) => iso >= days[0] && iso <= days[1])) return null;
+    const day = WHELP_DAYS[(((now.day + offset) % 7) + 7) % 7];
+    const key = Object.keys(available).find((name) => name.toLowerCase() === day);
+    return key ? wHelpParseRange(available[key]) : null;
   };
 
-  const today = rangeFor(now.day);
-  if (today) {
-    const [start, end] = today;
-    if (end > start) {
-      isAvailable = now.minutes >= start && now.minutes < end;
-    } else {
-      isAvailable = now.minutes >= start; // Runs past midnight.
-    }
-    if (!isAvailable && now.minutes < start) almost_available = true;
-  }
+  const range = rangeOn(0);
+  // Yesterday's hours may run past midnight into today.
+  const before = rangeOn(-1);
+  const online =
+    (!!range &&
+      now.minutes >= range[0] &&
+      (range[1] <= range[0] || now.minutes < range[1])) ||
+    (!!before && before[1] <= before[0] && now.minutes < before[1]);
+  if (online) return { online: true, next: null };
 
-  // Yesterday's range may run past midnight into today.
-  const yesterday = rangeFor((now.day + 6) % 7);
-  if (!isAvailable && yesterday && yesterday[1] <= yesterday[0]) {
-    isAvailable = now.minutes < yesterday[1];
+  // A week covers every weekday; days off can push the next opening further.
+  const last = holidays.length ? 400 : 7;
+  for (let offset = 0; offset <= last; offset++) {
+    const start = (rangeOn(offset) || [])[0];
+    if (start === undefined || (offset === 0 && start <= now.minutes)) continue;
+    let next = new Date(
+      (Math.floor(Date.now() / 6e4) + offset * 1440 + start - now.minutes) * 6e4,
+    );
+    // The clocks may change before then: line it up with the agent's wall clock.
+    const wall = wHelpNow(timezone, next);
+    next = new Date(
+      next.getTime() +
+        ((today + offset - wHelpDayNumber(wall.date)) * 1440 + start - wall.minutes) * 6e4,
+    );
+    return { online: false, next: next };
   }
-  return { isAvailable, almost_available };
+  return { online: false, next: null };
 }
 
-/******************** 06. MULTI USER AVAILABILITY ********************/
-const handleUserAvailability = () => {
+/******************** 05. OUTSIDE THE HOURS ********************/
+/*
+ * The chat's wrapper carries what to do while it is offline (data-wh-offline):
+ * "message" keeps taking messages, "hide" hides the chat, and "block"
+ * disables the send button.
+ */
+const wHelpPreview = !!chat_help_script.preview;
+
+function wHelpOfflineConfig(root) {
+  try {
+    return Object.assign(
+      { action: "block", holidays: [] },
+      JSON.parse(root.getAttribute("data-wh-offline") || "{}"),
+    );
+  } catch (e) {
+    return { action: "block", holidays: [] };
+  }
+}
+
+// "Back at 9:00 AM", in the visitor's own timezone. Empty when it is off or unknown.
+function wHelpBackText(config, next) {
+  if (!config.back || !next) return "";
+  const format = (options) => {
+    try {
+      return next.toLocaleString(document.documentElement.lang || undefined, options);
+    } catch (e) {
+      return next.toLocaleString(undefined, options); // Invalid lang attribute.
+    }
+  };
+  const midnight = (date) => new Date(date).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(next) - midnight(Date.now())) / 864e5);
+  const time = format({
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: config.hour12 ? "h12" : "h23",
+  });
+  if (days < 1) return config.back.today.replace("%s", time);
+  if (days === 1) return config.back.tomorrow.replace("%s", time);
+  const day = format(days < 7 ? { weekday: "long" } : { day: "numeric", month: "long" });
+  return config.back.day.replace("%1$s", day).replace("%2$s", time);
+}
+
+// Write the "back" text into its own line, added where it is first needed.
+function wHelpShowBack(parent, className, text) {
+  if (!parent) return;
+  let line = parent.querySelector("." + className);
+  if (!line) {
+    if (!text) return;
+    line = document.createElement("div");
+    line.className = className;
+    parent.appendChild(line);
+  }
+  if (line.textContent !== text) line.textContent = text;
+}
+
+// Schedule of an element with hours, checked in its own timezone.
+function wHelpScheduleOf(el, attribute, holidays) {
+  let hours = null;
+  try {
+    hours = JSON.parse(el.getAttribute(attribute));
+  } catch (e) {
+    hours = {};
+  }
+  return wHelpSchedule(hours, el.getAttribute("data-timezone"), holidays);
+}
+
+function wHelpSetState(el, online, away) {
+  el.classList.toggle("avatar-active", online);
+  el.classList.toggle("wHelp-away", !online && away);
+  el.classList.toggle("avatar-inactive", !online && !away);
+}
+
+function wHelpHide(root, hide) {
+  // Never pull an open chat away, and always show it in the admin preview.
+  if (hide && (wHelpPreview || root.classList.contains("wHelp-show"))) return;
+  root.classList.toggle("wHelp-offline-hidden", hide);
+}
+
+function wHelpRefreshHours() {
+  // The floating chat.
+  if (wHelpChatAvailability) {
+    const root = wHelpChatAvailability;
+    const config = wHelpOfflineConfig(root);
+    const state = wHelpScheduleOf(root, "data-availability", config.holidays);
+    const away = !state.online && config.action === "message";
+
+    wHelpSetState(root, state.online, away);
+    wHelpHide(root, !state.online && config.action === "hide");
+    // Only the layout that is a link itself counts a click on the whole chat;
+    // Single Agent counts its send button, and forms count a lead.
+    root.classList.toggle(
+      "chat_help_analytics",
+      (state.online || away) && !wHelpCheckButton.length,
+    );
+    wHelpCheckButton.forEach((button) => {
+      button.classList.toggle(
+        "chat_help_analytics",
+        (state.online || away) && !button.closest("form") && !button.querySelector("form"),
+      );
+    });
+    if (subtitleEl) {
+      subtitleEl.textContent = subtitleEl.getAttribute(
+        state.online ? "data-online" : "data-offline",
+      );
+    }
+    const back = state.online ? "" : wHelpBackText(config, state.next);
+    wHelpShowBack(root.querySelector(".wHelp__popup--header .info"), "info__back", back);
+  }
+
+  // WooCommerce, shortcode, block and Elementor buttons keep their own hours.
+  wHelpButtons.forEach((item) => {
+    const state = wHelpScheduleOf(item, "data-availability");
+    wHelpSetState(item, state.online, false);
+    item.classList.toggle("chat_help_analytics", state.online);
+  });
+}
+
+wHelpRefreshHours();
+// Hours start and end while a page is open.
+setInterval(wHelpRefreshHours, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wHelpRefreshHours();
+});
+
+/******************** 06. MULTI USER LIST ********************/
+const handleUserList = () => {
   const wHelpSearchInfo =
     wHelpMultiPopupContent?.getAttribute("data-search") === "true";
   const isGrid = document
@@ -367,29 +509,10 @@ const handleUserAvailability = () => {
     if (wHelpSearchInfo) wHelpMultiPopupContent.classList.add("wHelp-search");
     if (wHelpUserAvailability.length > (isGrid ? 4 : 3))
       wHelpMultiPopupContent.classList.add("wHelp-scroll");
-
-    wHelpUserAvailability.forEach((item) => {
-      const availableTimes = JSON.parse(
-        item.getAttribute("data-userAvailability"),
-      );
-      let timezone = item.getAttribute("data-timezone");
-      if (timezone == "" || timezone == null) {
-        timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      }
-      const availability = isAvailable(availableTimes, timezone);
-
-      if (availability.isAvailable || availableTimes == null) {
-        item.classList.add("avatar-active");
-        item.classList.remove("avatar-inactive");
-      } else {
-        item.classList.add("avatar-inactive");
-        item.classList.remove("avatar-active");
-        item.setAttribute("disabled", true);
-      }
-    });
   }
 };
-handleUserAvailability();
+handleUserList();
+
 
 /******************** 07. MULTI USER SEARCH ********************/
 function searchUser() {
@@ -404,66 +527,6 @@ function searchUser() {
       .textContent.toUpperCase();
     user.style.display = name.includes(input) ? "" : "none";
   });
-}
-
-/******************** 08. BUTTONS AVAILABILITY ********************/
-const updateButtonAvailability = () => {
-  wHelpButtons.forEach((item) => {
-    const availableTimes = JSON.parse(item.getAttribute("data-availability"));
-    let timezone = item.getAttribute("data-timezone");
-    if (timezone == "" || timezone == null) {
-      timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    }
-    const availability = isAvailable(availableTimes, timezone);
-    if (availability.isAvailable) {
-      item.classList.add("avatar-active");
-      item.classList.add("chat_help_analytics");
-      item.classList.remove("avatar-inactive");
-    } else {
-      item.classList.add("avatar-inactive");
-      item.classList.remove("avatar-active");
-      item.classList.remove("chat_help_analytics");
-    }
-  });
-};
-updateButtonAvailability();
-
-/******************** 09. SINGLE CHAT AVAILABILITY ********************/
-if (wHelpChatAvailability) {
-  const chatAvailableTime = JSON.parse(
-    wHelpChatAvailability.getAttribute("data-availability"),
-  );
-
-  let timezone = wHelpChatAvailability.getAttribute("data-timezone");
-  if (timezone == "" || timezone == null) {
-    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  }
-  const availability = isAvailable(chatAvailableTime, timezone);
-
-  if (wHelp_agent || wHelp_form || wHelp_agent_input) {
-    if (!availability.isAvailable) {
-      subtitleEl.textContent = subtitleEl.getAttribute("data-offline");
-    } else {
-      subtitleEl.textContent = subtitleEl.getAttribute("data-online");
-    }
-  }
-
-  if (availability.isAvailable) {
-    wHelpChatAvailability.classList.add("avatar-active");
-    wHelpChatAvailability.classList.add("chat_help_analytics");
-    wHelpChatAvailability.classList.remove("avatar-inactive");
-    wHelpCheckButton.forEach(() => {
-      wHelpChatAvailability.classList.remove("chat_help_analytics");
-    });
-  } else {
-    wHelpCheckButton.forEach((whatsappForm) => {
-      whatsappForm.classList.remove("chat_help_analytics");
-      wHelpChatAvailability.classList.add("chat_help_analytics");
-    });
-    wHelpChatAvailability.classList.add("avatar-inactive");
-    wHelpChatAvailability.classList.remove("avatar-active");
-    wHelpChatAvailability.classList.remove("chat_help_analytics");
-  }
 }
 
 /******************** 10. ADD SUBJECT OR BODY TEXT ********************/
@@ -876,14 +939,81 @@ if (wHelpChatAvailability) {
   });
 })(jQuery);
 
-/******************** 11. AUTO OPEN POPUP AFTER SECONDS ********************/
-const autoShowPopupFunc = () => {
-  if (autoShowPopup === "1") toggleChatBtn();
+/******************** 11. OPEN THE POPUP BY ITSELF ********************/
+const wHelpAuto = Object.assign(
+  { trigger: "delay", scroll: 50, pages: 3, repeat: "closed", days: 3 },
+  chat_help_script.autoOpen,
+);
+
+// Browser storage may be blocked: then every page starts fresh.
+function wHelpStore(kind, key, value) {
+  try {
+    const store = window[kind + "Storage"];
+    if (value === undefined) return store.getItem(key);
+    store.setItem(key, String(value));
+  } catch (e) {}
+  return null;
+}
+const wHelpDaysSince = (key) => {
+  const time = parseInt(wHelpStore("local", key), 10);
+  return time ? (Date.now() - time) / 864e5 : Infinity;
 };
 
-if (autoOpenPopupTimeout > 0)
-  setTimeout(autoShowPopupFunc, autoOpenPopupTimeout);
-else autoShowPopupFunc();
+// Called when the visitor opens or closes the popup.
+let wHelpTouched = false;
+function wHelpVisitorToggled() {
+  wHelpTouched = true;
+  if (wHelpPreview) return;
+  const open = [...wHelp, ...wHelpMulti].some((el) => el.classList.contains("wHelp-show"));
+  if (!open) wHelpStore("local", "wHelpClosed", Date.now());
+}
+
+function wHelpMayAutoOpen() {
+  if (wHelpTouched) return false; // The visitor already opened or closed it here.
+  if (wHelpPreview) return true;
+  if (wHelpAuto.repeat === "always") return true;
+  if (wHelpAuto.repeat === "visit") return !wHelpStore("session", "wHelpAutoOpened");
+  if (wHelpAuto.repeat === "days") return wHelpDaysSince("wHelpAutoOpened") >= wHelpAuto.days;
+  return wHelpDaysSince("wHelpClosed") >= 1; // "closed": leave it closed for a day.
+}
+
+let wHelpAutoDone = false;
+function wHelpAutoOpen() {
+  if (wHelpAutoDone || !wHelpMayAutoOpen()) return;
+  const chats = [...wHelp, ...wHelpMulti].filter(
+    (el) => !el.classList.contains("wHelp-offline-hidden"),
+  );
+  if (!chats.length) return;
+  wHelpAutoDone = true;
+  chats.forEach((el) => el.classList.add("wHelp-show"));
+  if (wHelpPreview) return;
+  wHelpStore("session", "wHelpAutoOpened", 1);
+  wHelpStore("local", "wHelpAutoOpened", Date.now());
+}
+
+if (parseInt(chat_help_script.autoShowPopup, 10)) {
+  const delay = parseInt(chat_help_script.autoOpenPopupTimeout, 10) || 0;
+  const openAfterDelay = () => (delay > 0 ? setTimeout(wHelpAutoOpen, delay) : wHelpAutoOpen());
+
+  if (wHelpPreview) {
+    openAfterDelay();
+  } else if (wHelpAuto.trigger === "scroll") {
+    const onScroll = () => {
+      const page = document.documentElement;
+      const room = page.scrollHeight - window.innerHeight;
+      // A page that fits the screen can't be scrolled: it is seen in full.
+      if (room > 0 && (window.scrollY / room) * 100 < wHelpAuto.scroll) return;
+      window.removeEventListener("scroll", onScroll);
+      wHelpAutoOpen();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // Images still loading would make the page look short.
+    if (document.readyState === "complete") onScroll();
+    else window.addEventListener("load", onScroll);
+  } else {
+    openAfterDelay();
+  }
+}
 
 document.addEventListener("DOMContentLoaded", function () {
   const urlParams = new URLSearchParams(window.location.search);

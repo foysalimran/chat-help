@@ -15,6 +15,7 @@
 
 namespace ThemeAtelier\ChatHelp\Frontend\Templates;
 
+use ThemeAtelier\ChatHelp\Frontend\Helpers\ChatBehaviour;
 use ThemeAtelier\ChatHelp\Frontend\Helpers\Helpers;
 
 /**
@@ -59,7 +60,7 @@ class ButtonTemplate
 			echo 'wHelp-left';
 		}
 
-		echo 'chat-availability" ' . esc_attr(Helpers::analytics_attr($type_of_whatsapp, $whatsapp_number, $whatsapp_group)) . ' data-timezone="' . esc_attr($select_timezone) . '" data-availability="' . esc_attr($user_availability) . '">';
+		echo 'chat-availability" ' . esc_attr(Helpers::analytics_attr($type_of_whatsapp, $whatsapp_number, $whatsapp_group)) . ' data-timezone="' . esc_attr($select_timezone) . '" data-availability="' . esc_attr($user_availability) . '"' . ChatBehaviour::offline_attr($options) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- offline_attr() returns an escaped attribute.
 		echo wp_kses_post($bubble_type); ?>
 		</div>
 <?php

@@ -15,6 +15,7 @@
 
 namespace ThemeAtelier\ChatHelp\Frontend\Templates;
 
+use ThemeAtelier\ChatHelp\Frontend\Helpers\ChatBehaviour;
 use ThemeAtelier\ChatHelp\Frontend\Helpers\Helpers;
 
 // don't call the file directly.
@@ -123,7 +124,7 @@ class SingleTemplateInput
 			echo 'wHelp-left';
 		}
 
-		echo 'chat-availability" data-timezone="' . esc_attr($select_timezone) . '" data-availability="' . esc_attr($user_availability) . '">';
+		echo 'chat-availability" data-timezone="' . esc_attr($select_timezone) . '" data-availability="' . esc_attr($user_availability) . '"' . ChatBehaviour::offline_attr($options) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- offline_attr() returns an escaped attribute.
 		echo wp_kses_post($bubble_type); ?>
 		<div class="wHelp__popup animation<?php echo esc_attr($animation) ?> ">
 			<?php

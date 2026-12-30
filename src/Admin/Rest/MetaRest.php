@@ -15,6 +15,7 @@
 
 namespace ThemeAtelier\ChatHelp\Admin\Rest;
 
+use ThemeAtelier\ChatHelp\Frontend\Helpers\ChatBehaviour;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -559,6 +560,9 @@ class MetaRest extends AbstractRestController
             }
             $imported++;
         }
+
+        // Chats exported before 3.10.0 keep blocking messages outside the hours.
+        ChatBehaviour::keep_saved_chats(true);
 
         return \rest_ensure_response(['imported' => $imported]);
     }
