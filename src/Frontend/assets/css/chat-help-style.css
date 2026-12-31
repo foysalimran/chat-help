@@ -1116,6 +1116,34 @@
   opacity: 1;
 }
 
+.wHelp-offline-hidden {
+  display: none !important;
+}
+
+.wHelp_bubble .info__back {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--wHelp-color-light);
+}
+.wHelp_bubble .info__back:empty {
+  display: none;
+}
+.wHelp_bubble.wHelp-away .online {
+  display: none !important;
+}
+.wHelp_bubble.wHelp-away .offline {
+  background-color: var(--wHelp-color-inactive) !important;
+}
+.wHelp_bubble.wHelp-away .wHelp__popup--header .image::before {
+  background-color: var(--wHelp-color-inactive) !important;
+}
+
 .wHelp_button {
   text-decoration: none !important;
   padding: var(--wHelp-padding);

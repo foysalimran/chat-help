@@ -3,8 +3,8 @@ Contributors: ThemeAtelier, faysal61, shshakib2001, tamimaziz
 Tags: whatsapp, whatsapp business, whatsapp chat, click to chat, woocommerce whatsapp
 Requires at least: 5.7
 Tested up to: 7.2
-Requires PHP: 7.0
-Stable tag: 3.9.0
+Requires PHP: 7.4
+Stable tag: 3.10.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Add a WhatsApp chat button, WooCommerce WhatsApp order button & click-to-chat floating widget. Capture leads & convert visitors via chat.
@@ -68,6 +68,8 @@ With Chat Help, you’re not just adding a button—you’re creating a complete
 - **Leads Export**: Export leads to CSV with a live progress state and clear success/error notifications.
 - **Advanced Page Visibility**: Control where the bubble appears (templates, specific pages, etc.).
 - **Timezone & Availability**: Set availability per agent/button with automatic Online/Offline switching.
+- **Offline Options**: Outside your hours, keep taking messages, hide the chat or block it, and show visitors when you're back.
+- **Auto Open**: Open the chat after a delay or after scrolling. It stays closed for a day once a visitor closes it.
 - **GDPR Compliance**: Add a checkbox with your terms text (supports links & formatting).
 - **Google Analytics, Tag Manager & Meta Pixel**: Send chat clicks and form leads to Google Analytics 4 (gtag.js or the Google Tag Manager dataLayer) and to Meta Pixel, with custom parameters, UTM values and cookies.
 - **Lead Emails**: Get an email for each form submission, with the visitor's details and the page they were on.
@@ -123,6 +125,12 @@ Pro options are now shown right inside the free admin with a **"PRO" badge** ins
 - **Multi-Agent Form**: Let visitors pick an agent and submit a form in the same chat flow.
 - **Advanced Button Layout**: Premium button style for stronger call-to-action and design flexibility.
 - **Unlimited Form Fields**: Build fully customized Single Form layouts with unlimited fields.
+
+### 🌙 Offline & Auto Open
+- **Send Visitors Elsewhere**: While you're offline, send visitors to another WhatsApp number or a page such as your contact form.
+- **Days Off**: Add holidays and other days when the chat is offline all day.
+- **Hide Offline Agents**: List only the agents who are available now.
+- **More Triggers**: Open the chat when a visitor is about to leave (computers only) or after several pages, and choose how often.
 
 ### 🎨 Design & User Experience
 - **Dark & Night Mode**: Switch to a modern dark theme for a sleek appearance.
@@ -260,6 +268,17 @@ Yes. Multiple agents are supported in the **[premium version](https://wpchathelp
 18. WhatsApp Button widget for Elementor.
 
 == Changelog ==
+= 3.10.0 – 18 January 2027 =
+* Added: Choose what happens outside your agent hours. Keep taking messages (the visitor writes on WhatsApp and you reply when you're back), hide the chat, or block the send button as before.
+* Added: "Back at 9:00 AM" text while you're offline, in the visitor's own timezone. It also says "tomorrow", the weekday or the date.
+* Added: Auto Open Popup can wait until the visitor has scrolled down part of the page, instead of a delay.
+* Improved: Once a visitor closes the chat, it no longer opens by itself for a day. Before, it opened again on every page.
+* Improved: The online or offline state changes while a page is open, without a reload.
+* Note: Chats that already use agent hours keep blocking messages outside those hours until you choose something else. A notice in the admin links to the setting. New chats keep taking messages.
+* Fixed: The auto-open timer closed a chat the visitor had just opened.
+* Fixed: Clicks on the Send Message button of the Single Agent layout are sent to Google Analytics, Tag Manager and Meta Pixel.
+* Fixed: The help text of Auto Open Popup Timeout said seconds. The value is in milliseconds.
+
 = 3.9.0 – 22 December 2026 =
 * Improved: Much lighter on your pages. Agent hours are now checked with the browser's built-in date tools and the chat forms with the browser's own field checks, so the moment, moment-timezone (861 KB) and jQuery Validate scripts are no longer loaded. The chat's JavaScript goes from 4 files (958 KB, 69 KB compressed) to 1 file of 13.6 KB (under 5 KB compressed). Form error messages look the same as before.
 * Added: Google Tag Manager. Under Settings → Analytics, choose whether click events go to the Google tag (gtag.js), to the Google Tag Manager dataLayer, or both.

@@ -35,6 +35,8 @@ function chat_help_delete_plugin_data()
 		'chat_help_db_version',
 		'chat_help_first_version',
 		'chat_help_activation_date',
+		'chat_help_offline_checked',
+		'chat_help_offline_notice',
 		'themeatelier_offer_banner_dismissed_new_year_2026',
 	];
 

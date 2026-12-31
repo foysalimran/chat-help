@@ -33,6 +33,7 @@ use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
 use ThemeAtelier\ChatHelp\Frontend\Frontend;
+use ThemeAtelier\ChatHelp\Frontend\Helpers\ChatBehaviour;
 use ThemeAtelier\ChatHelp\Frontend\Helpers\Helpers;
 use ThemeAtelier\ChatHelp\Frontend\Templates\items\Buttons;
 
@@ -193,6 +194,9 @@ class PreviewRest extends AbstractRestController
         \wp_localize_script('chat-help-script', 'chat_help_script', [
             'autoShowPopup'        => $auto_show_popup,
             'autoOpenPopupTimeout' => $auto_open_popup_timeout,
+            'autoOpen'             => ChatBehaviour::auto_open_config($options),
+            // Always open and never hide the chat here, and remember nothing.
+            'preview'              => true,
             // No tracking from the admin preview: clicks there are not visitors.
             'tracking'             => [],
         ]);

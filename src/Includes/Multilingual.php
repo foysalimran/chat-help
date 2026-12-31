@@ -50,6 +50,7 @@ class Multilingual
 		'agent-designation'                  => false,
 		'agent-subtitle'                     => false,
 		'offline_agent_subtitle'             => false,
+		'offline_other_text'                 => false,
 		'agent-online-text'                  => false,
 		'agent-offline-text'                 => false,
 		'agent-message'                      => true,

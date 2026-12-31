@@ -89,6 +89,7 @@ class Admin
 		add_filter('admin_footer_text', array($this, 'admin_footer'), 1, 2);
 
 		new DBUpdates();
+		OfflineNotice::init();
 		new Leads();
 
 		// React admin: single bundle/asset owner + REST controllers. Constructed

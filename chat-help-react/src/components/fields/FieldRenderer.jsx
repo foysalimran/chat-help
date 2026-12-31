@@ -3429,6 +3429,7 @@ function LicenseField() {
 const WHATSAPP_NUMBER_IDS = [
   "opt-number",
   "agent-number",
+  "offline_other_number",
   "shop_page_button_number",
   "product_page_button_number",
   "cart_page_button_number",

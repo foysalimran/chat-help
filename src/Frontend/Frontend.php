@@ -20,6 +20,7 @@ use ThemeAtelier\ChatHelp\Frontend\Templates\items\Buttons;
 use ThemeAtelier\ChatHelp\Frontend\Templates\ButtonTemplate;
 use ThemeAtelier\ChatHelp\Frontend\Templates\FormTemplate;
 use ThemeAtelier\ChatHelp\Frontend\Templates\SingleTemplate;
+use ThemeAtelier\ChatHelp\Frontend\Helpers\ChatBehaviour;
 use ThemeAtelier\ChatHelp\Frontend\Helpers\Helpers;
 use ThemeAtelier\ChatHelp\Frontend\Templates\SingleTemplateInput;
 
@@ -174,6 +175,7 @@ class Frontend
         $chat_help_frontend_scripts = array(
             'autoShowPopup'        => $auto_show_popup,
             'autoOpenPopupTimeout' => $auto_open_popup_timeout,
+            'autoOpen'              => ChatBehaviour::auto_open_config($options),
             'tracking'             => $tracking,
         );
         wp_localize_script('chat-help-script', 'chat_help_script', $chat_help_frontend_scripts);
