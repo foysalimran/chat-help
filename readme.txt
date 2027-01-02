@@ -4,7 +4,7 @@ Tags: whatsapp, whatsapp business, whatsapp chat, click to chat, woocommerce wha
 Requires at least: 5.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.9.0
+Stable tag: 3.9.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Add a WhatsApp chat button, WooCommerce WhatsApp order button & click-to-chat floating widget. Capture leads & convert visitors via chat.
@@ -260,6 +260,9 @@ Yes. Multiple agents are supported in the **[premium version](https://wpchathelp
 18. WhatsApp Button widget for Elementor.
 
 == Changelog ==
+= 3.9.1 – 2 January 2027 =
+* Fixed: WhatsApp messages showed "&amp;" instead of "&", and codes such as "&#8217;" instead of quotes and dashes, when the site, page or product title has these characters. This also fixes product names in the cart and order details.
+
 = 3.9.0 – 22 December 2026 =
 * Improved: Much lighter on your pages. Agent hours are now checked with the browser's built-in date tools and the chat forms with the browser's own field checks, so the moment, moment-timezone (861 KB) and jQuery Validate scripts are no longer loaded. The chat's JavaScript goes from 4 files (958 KB, 69 KB compressed) to 1 file of 13.6 KB (under 5 KB compressed). Form error messages look the same as before.
 * Added: Google Tag Manager. Under Settings → Analytics, choose whether click events go to the Google tag (gtag.js), to the Google Tag Manager dataLayer, or both.

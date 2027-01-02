@@ -1,6 +1,6 @@
 {
   "name": "chat-help",
-  "version": "3.9.0",
+  "version": "3.9.1",
   "description": "Can easily create Bubble & buttons for reciving whatsapp message from useres in any WordPress site. Gutenberg, Elementor and shortcodes supported.",
   "main": "index.js",
   "scripts": {
