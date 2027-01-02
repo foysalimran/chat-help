@@ -261,7 +261,7 @@ Yes. Multiple agents are supported in the **[premium version](https://wpchathelp
 
 == Changelog ==
 = 3.9.1 – 2 January 2027 =
-* Fixed: WhatsApp messages showed "&amp;" instead of "&", and codes such as "&#8217;" instead of quotes and dashes, when the site, page or product title has these characters. This also fixes product names in the cart and order details.
+* Fixed: WhatsApp messages showed `&amp;` instead of `&`, and codes such as `&#8217;` instead of quotes and dashes, when the site, page or product title has these characters. This also fixes product names in the cart and order details.
 
 = 3.9.0 – 22 December 2026 =
 * Improved: Much lighter on your pages. Agent hours are now checked with the browser's built-in date tools and the chat forms with the browser's own field checks, so the moment, moment-timezone (861 KB) and jQuery Validate scripts are no longer loaded. The chat's JavaScript goes from 4 files (958 KB, 69 KB compressed) to 1 file of 13.6 KB (under 5 KB compressed). Form error messages look the same as before.
