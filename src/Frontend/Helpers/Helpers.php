@@ -447,7 +447,7 @@ class Helpers
 
 			if (! $product) continue;
 
-			$name  = $product->get_name();
+			$name  = self::plain_text($product->get_name());
 			$price = html_entity_decode(wp_strip_all_tags(wc_price($product->get_price())));
 			$url   = get_permalink($product->get_id());
 
@@ -600,7 +600,7 @@ class Helpers
 
 		foreach ($items as $item) {
 			$product = $item->get_product();
-			$name = $item->get_name();
+			$name = self::plain_text($item->get_name());
 			$qty = $item->get_quantity();
 			$sku = $product ? $product->get_sku() : '';
 
@@ -774,6 +774,21 @@ class Helpers
 	}
 
 	/**
+	 * Plain text from a value WordPress keeps or returns HTML-encoded.
+	 *
+	 * Site, page and product titles come back with "&" as "&amp;" and quotes as
+	 * "&#8217;"; a WhatsApp message is plain text and would show them literally.
+	 * Output is still escaped where the message is printed.
+	 *
+	 * @param string $text Encoded text.
+	 * @return string
+	 */
+	private static function plain_text($text)
+	{
+		return html_entity_decode((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	}
+
+	/**
 	 * Global replacement vars
 	 *
 	 * @return string
@@ -793,9 +808,9 @@ class Helpers
 			return '-';
 		};
 		add_filter('document_title_separator', $remove);
-		$title = wp_get_document_title();
+		$title = self::plain_text(wp_get_document_title());
 		remove_filter('document_title_separator', $remove);
-		$siteTitle = get_bloginfo('name');
+		$siteTitle = self::plain_text(get_bloginfo('name'));
 		$currentTitle = $override_currentTitle ?: $title;
 		$siteURL = get_site_url();
 		$currentURL = $override_currentURL ?: home_url($wp->request);
@@ -844,7 +859,7 @@ class Helpers
 		}
 
 		if (self::is_valid_wc_product($product)) {
-			$productName = $product->get_name();
+			$productName = self::plain_text($product->get_name());
 			$productSlug = $product->get_slug();
 			$productPrice = $product->get_price();
 			$productRegularPrice = $product->get_regular_price();
